@@ -1,0 +1,38 @@
+.lit-ws-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 12px 8px;
+}
+.lit-ws-actions .lit-menu-item {
+  flex: auto;
+  width: auto;
+  margin: 0;
+  border: 1px solid var(--lit-border);
+  justify-content: center;
+  gap: 5px;
+}
+.lit-ws-actions .lit-menu-label {
+  flex: initial;
+}
+.lit-ws-menu .lit-account-user {
+  padding-inline: 12px;
+}
+.lit-ws-menu .lit-account-name {
+  color: var(--lit-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lit-ws-menu .lit-ws-email {
+  padding: 0;
+}
+.lit-ws-menu .lit-theme-row {
+  min-height: 32px;
+}
+.lit-ws-menu .lit-select {
+  min-width: 0;
+}
+.lit-ws-menu.lit-sheet :is(.lit-menu-item, .lit-theme-row) {
+  min-height: 42px;
+}

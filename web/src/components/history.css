@@ -1,0 +1,178 @@
+/* Version history dialog: the version drawn as the page on the left, versions by day on the right. */
+.lit-history .lit-history-preview {
+  --history-gutter: clamp(20px, 5vw, 40px);
+  padding: 28px 0 40px;
+}
+/* Bars and notes keep the old side padding; the rendered page brings its own gutters. */
+.lit-history-preview > .lit-history-bones,
+.lit-history-preview > .lit-empty-note {
+  margin: 4px var(--history-gutter) 0;
+}
+.lit-history-preview > .lit-editor.lit-history-text {
+  white-space: normal;
+  padding: 0 var(--history-gutter);
+}
+.lit-history-doc.bn-container {
+  background: transparent;
+}
+/* A preview, not an editor: no caret, no placeholders, no block handles. */
+.lit-history-doc .bn-editor {
+  padding-inline: 0;
+  caret-color: transparent;
+  background: transparent;
+}
+.lit-history-doc .bn-block-content:not([data-content-type="bulletListItem"], [data-content-type="numberedListItem"])::before,
+.lit-history-doc .bn-inline-content::before,
+.lit-history-doc .bn-block-content::after {
+  content: none !important;
+}
+.lit-history-day {
+  padding: 14px 14px 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--lit-text-2);
+}
+.lit-history-group:first-child .lit-history-day {
+  padding-top: 4px;
+}
+.lit-history .lit-history-item {
+  text-align: left;
+}
+.lit-history .lit-history-item.lit-active {
+  background: var(--lit-accent-bg);
+}
+.lit-history-item.lit-active .lit-history-time {
+  font-weight: 600;
+}
+.lit-history-time {
+  font-size: 14px;
+}
+.lit-history-who {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--lit-text-2);
+  min-width: 0;
+}
+.lit-history-who > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lit-history-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.lit-history-toolbar {
+  padding: 10px clamp(20px, 5vw, 40px);
+  border-right: 1px solid var(--lit-border);
+  border-bottom: 1px solid var(--lit-border);
+}
+.lit-history-modes {
+  display: inline-flex;
+  padding: 3px;
+  background: var(--lit-hover);
+  border-radius: 8px;
+}
+.lit-history-modes button {
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--lit-text-2);
+}
+.lit-history-modes button:hover {
+  color: var(--lit-text);
+}
+.lit-history-modes button[aria-pressed="true"] {
+  color: var(--lit-text);
+  background: var(--lit-popover);
+  box-shadow: 0 1px 3px rgba(0,0,0,.15);
+}
+.lit-history-comparison {
+  margin: 0 var(--history-gutter);
+  overflow-wrap: anywhere;
+}
+.lit-history-range,
+.lit-change-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+}
+.lit-history-range select {
+  max-width: 100%;
+  border-radius: 6px;
+  border: 1px solid var(--lit-border-strong);
+  background: var(--lit-popover);
+  color: inherit;
+  font: inherit;
+  padding: 5px;
+}
+.lit-change-summary {
+  margin: 14px 0 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--lit-border);
+}
+.lit-change-summary span:first-child {
+  margin-left: auto;
+}
+.lit-changes :is(ins, del, .lit-added, .lit-removed) {
+  padding: 1px 3px;
+  border-radius: 3px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.lit-changes :is(ins, .lit-added) {
+  background: rgba(40, 178, 107, 0.21);
+  text-decoration: underline solid #299c64;
+  text-underline-offset: 3px;
+}
+.lit-changes :is(del, .lit-removed) {
+  background: rgba(235, 87, 87, 0.19);
+  text-decoration: line-through;
+}
+.lit-change-context,
+.lit-change-note,
+.lit-change-mark {
+  font: 500 13px/1.5 var(--lit-font);
+  color: var(--lit-text-2);
+}
+.lit-change-context {
+  margin: 20px 0 4px;
+}
+.lit-change {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  padding: 6px 0;
+  white-space: pre-wrap;
+  line-height: 1.65;
+  font-size: 15px;
+}
+.lit-change-mark {
+  line-height: 25px;
+  user-select: none;
+}
+.lit-change[data-type="heading"] {
+  font-weight: 600;
+  font-size: 18px;
+}
+.lit-change[data-type="codeBlock"] {
+  font: 13px/1.65 var(--lit-mono);
+}
+@media (max-width: 767.98px) {
+  .lit-history-toolbar {
+    border-right: none;
+    padding-block: 6px;
+  }
+}
+.lit-changes del + ins {
+  margin-inline-start: 3px;
+}

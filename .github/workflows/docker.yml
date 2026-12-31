@@ -1,0 +1,132 @@
+name: Container checks
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      version:
+        required: true
+        type: string
+      previous:
+        type: string
+      export_images:
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  packages: read
+jobs:
+  image:
+    name: Container (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build locally from a restricted checkout
+        env:
+          VERSION: ${{ inputs.version || 'dev' }}
+        run: |
+          chmod -R go-rwx web shared server docs package.json tsconfig.json
+          docker build -t lit-candidate:core \
+            --build-arg "LITERACY_SERVER_COMMIT=$GITHUB_SHA" \
+            --build-arg "LITERACY_SERVER_VERSION=$VERSION" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.version=$VERSION" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" .
+      - name: Keep open tabs working across one release
+        env:
+          PREVIOUS: ${{ inputs.previous }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ -z "$PREVIOUS" ]]; then
+            docker tag lit-candidate:core literacy:smoke
+          else
+            [[ "$PREVIOUS" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+            trap 'docker logout ghcr.io' EXIT
+            docker build --build-arg "PREVIOUS=ghcr.io/$GITHUB_REPOSITORY:$PREVIOUS" \
+              -t literacy:smoke -f .github/scripts/retain-assets.Dockerfile .github/scripts
+          fi
+      - name: Verify the final image
+        env:
+          VERSION: ${{ inputs.version || 'dev' }}
+        run: |
+          test "$(docker image inspect -f '{{.Architecture}}' literacy:smoke)" = "${{ matrix.arch }}"
+          docker run --rm --network none --entrypoint node literacy:smoke --input-type=module -e '
+            import { readBuildInfo } from "./shared/buildInfo.mjs";
+            const { commit, version } = readBuildInfo();
+            if (commit !== process.argv[1] || (version ?? "dev") !== process.argv[2]) process.exit(1);
+          ' "$GITHUB_SHA" "$VERSION"
+          docker run --rm --network none --entrypoint sh literacy:smoke -ec '
+            test "$(id -un)" = node
+            test -w /data
+            test -z "$(find /app -writable -print -quit)"
+            test -z "$(find /app ! -readable -print -quit)"
+          '
+      # The app needs PostgreSQL: a throwaway server on a private Docker network,
+      # with one database for the normal container and one for the demo.
+      - name: Smoke test
+        run: |
+          docker network create smoke
+          docker run -d --name smoke-db --network smoke \
+            -e POSTGRES_USER=literacy -e POSTGRES_PASSWORD=literacy -e POSTGRES_DB=literacy \
+            postgres:17
+          for _ in $(seq 1 30); do
+            docker exec smoke-db pg_isready -h 127.0.0.1 -U literacy -d literacy && break
+            sleep 2
+          done
+          docker exec smoke-db createdb -U literacy literacy_demo
+          db=postgres://literacy:literacy@smoke-db:5432
+          docker run -d --name smoke --network smoke -p 127.0.0.1:18370:18370 \
+            -e LITERACY_BIND=127.0.0.1 -e DATABASE_URL=$db/literacy literacy:smoke
+          docker run -d --name smoke-demo --network smoke -p 127.0.0.1:18371:18370 \
+            -e DEMO_MODE=true -e PUBLIC_URL=http://localhost:18371 -e DATABASE_URL=$db/literacy_demo literacy:smoke
+          for port in 18370 18371; do
+            ok=
+            for _ in $(seq 1 45); do
+              if docker inspect -f '{{.State.Running}}' smoke smoke-demo | grep -q false; then break; fi
+              if curl -fsS "http://localhost:$port/auth/config"; then ok=1; break; fi
+              sleep 2
+            done
+            echo
+            [ -n "$ok" ] || { docker logs smoke; docker logs smoke-demo; docker logs smoke-db; exit 1; }
+            curl -fsS "http://localhost:$port/" | grep -q '<div id="root"' || { echo "index.html not served on $port"; exit 1; }
+          done
+          curl -fsS http://localhost:18371/auth/config | grep -q '"demo":true'
+          # The image HEALTHCHECK must report healthy too.
+          for _ in $(seq 1 45); do
+            [ "$(docker inspect -f '{{.State.Health.Status}}' smoke)" = healthy ] && break
+            sleep 2
+          done
+          docker inspect -f 'health: {{.State.Health.Status}}' smoke
+          [ "$(docker inspect -f '{{.State.Health.Status}}' smoke)" = healthy ]
+
+      - name: Verify encrypted backups and recovery
+        env:
+          RECOVERY_IMAGE: literacy:smoke
+        run: |
+          docker compose -p literacy-recovery-fixture -f tests/backups/compose.yml up --no-build --exit-code-from recovery
+
+      # Only a release or a private rehearsal keeps the tested images.
+      - name: Save tested image
+        if: inputs.export_images
+        run: |
+          docker tag literacy:smoke literacy:${{ matrix.arch }}
+          docker save -o "$RUNNER_TEMP/literacy-${{ matrix.arch }}.tar" literacy:${{ matrix.arch }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: inputs.export_images
+        with:
+          name: literacy-${{ inputs.version }}-${{ matrix.arch }}
+          path: ${{ runner.temp }}/literacy-${{ matrix.arch }}.tar
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true

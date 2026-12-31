@@ -1,0 +1,53 @@
+# Self-host Literacy: `docker compose up -d`, then open http://localhost:18370.
+# Settings come from .env (copy .env.example). Two services: the app and its
+# PostgreSQL database. The database lives in the `db-data` volume; uploaded
+# files live in ./data.
+# On Linux, create ./data yourself first (`mkdir -p data`): the app runs as
+# user 1000 and must be able to write there (`sudo chown -R 1000:1000 data`).
+# Change the database password: set POSTGRES_PASSWORD in .env before the first
+# start (letters and digits only, it goes into a URL). The database keeps the
+# password it was created with, so changing it later needs ALTER USER as well.
+services:
+  literacy:
+    build: .
+    ports:
+      - "${LITERACY_BIND:-127.0.0.1}:${LITERACY_PORT:-18370}:18370"
+    env_file:
+      - path: .env
+        required: false
+    # These win over the same names in .env.
+    environment:
+      LITERACY_BIND: "${LITERACY_BIND:-127.0.0.1}"
+      PUBLIC_URL: "${PUBLIC_URL:-http://localhost:${LITERACY_PORT:-18370}}"
+      DATA_DIR: /data
+      PORT: "18370"
+      DATABASE_URL: postgres://literacy:${POSTGRES_PASSWORD:-literacy}@db:5432/literacy
+    volumes:
+      - ./data:/data
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: literacy
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-literacy}
+      POSTGRES_DB: literacy
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    # Not published on the host: only the app reaches it. For a shell or a
+    # backup use `docker compose exec db psql -U literacy` or pg_dump (see docs/deploy.md).
+    healthcheck:
+      # Over TCP, so it only passes once the real server is up (not the
+      # temporary one Postgres runs while it sets up a new volume).
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U literacy -d literacy"]
+      interval: 30s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
+volumes:
+  db-data:

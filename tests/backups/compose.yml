@@ -1,0 +1,37 @@
+# Dedicated disposable cluster. No host ports, host data or internet at runtime.
+services:
+  db: &cluster
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: fixture
+      POSTGRES_DB: test_literacy
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d test_literacy"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+  # No shared PostgreSQL volumes or roles between source and restore.
+  destination: *cluster
+  recovery:
+    image: ${RECOVERY_IMAGE:-literacy:recovery-fixture}
+    build: ../..
+    depends_on:
+      db:
+        condition: service_healthy
+      destination:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://postgres:fixture@db:5432/test_literacy
+      DATA_DIR: /tmp/literacy-fixture
+      LITERACY_BIND: "127.0.0.1"
+      LITERACY_BACKUP_PASSWORD: local-fixture-password
+    volumes:
+      - ./integration.mts:/app/integration.mts:ro
+    command: ["node", "--import", "tsx", "integration.mts"]
+    healthcheck:
+      disable: true
+networks:
+  default:
+    internal: true

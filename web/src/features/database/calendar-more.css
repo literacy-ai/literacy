@@ -1,0 +1,136 @@
+/* "+N more" under a calendar day's first items. */
+.lit-db-cal-more {
+  align-self: flex-start;
+  padding: 2px 6px;
+  border-radius: 6px;
+  color: var(--lit-text-2);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.lit-db-cal-more:hover {
+  background: var(--lit-hover-strong);
+}
+
+/* ---- weeks: each week row is a grid; day cells are its background, items are bars in lanes. */
+.lit-db-cal-weeks {
+  border-left: 1px solid var(--db-line);
+}
+.lit-db-cal-week {
+  display: grid;
+  min-height: 120px;
+  position: relative;
+}
+.lit-cal-week .lit-db-cal-week {
+  min-height: max(420px, calc(100vh - 340px));
+}
+.lit-db-cal-week > .lit-db-cal-day {
+  padding: 4px 4px 0;
+}
+.lit-db-cal .lit-db-cal-item {
+  position: relative;
+  z-index: 1;
+  display: block;
+  margin: 0 4px 4px;
+  min-width: 0;
+  white-space: normal;
+  align-self: start;
+}
+.lit-db-cal-item-title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.lit-db-cal-item-title > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lit-db-cal-item .lit-db-card-props {
+  gap: 4px;
+  margin-top: 4px;
+  font-weight: 400;
+}
+.lit-db-cal-item .lit-db-card-prop {
+  overflow: hidden;
+  white-space: nowrap;
+}
+/* A bar that goes on from the previous or into the next week has square ends there. */
+.lit-db-cal-item.lit-cont-left {
+  margin-left: 0;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.lit-db-cal-item.lit-cont-right {
+  margin-right: 0;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.lit-db-cal-item.lit-dragging {
+  opacity: 0.4;
+}
+.lit-db-cal-item.lit-resizing {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--lit-accent) 50%, transparent);
+}
+/* Edges you drag to change the start or end date. */
+.lit-db-cal-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: col-resize;
+}
+.lit-db-cal-edge.lit-edge-start {
+  left: 0;
+}
+.lit-db-cal-edge.lit-edge-end {
+  right: 0;
+}
+body.lit-resizing-x,
+body.lit-resizing-x * {
+  cursor: col-resize !important;
+  user-select: none;
+}
+.lit-db-cal-week > .lit-db-cal-more {
+  position: relative;
+  z-index: 1;
+  margin: 0 4px 4px;
+}
+
+/* "No date (N)" in the header and its list. */
+.lit-db-cal-nodate {
+  height: 26px;
+  padding: 0 8px;
+  margin-right: 4px;
+  border-radius: 6px;
+  color: var(--lit-text-2);
+  font-size: 14px;
+}
+.lit-db-cal-nodate:hover,
+.lit-db-cal-nodate.lit-active {
+  background: var(--lit-hover-strong);
+}
+.lit-db-cal-nodate-list {
+  max-height: 320px;
+  overflow-y: auto;
+}
+.lit-db-cal-nodate-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  margin: 0 4px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.lit-db-cal-nodate-item > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lit-db-cal-nodate-item:hover {
+  background: var(--lit-hover);
+}

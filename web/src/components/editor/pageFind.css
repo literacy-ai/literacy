@@ -1,0 +1,83 @@
+::highlight(lit-find) { background: #ffe58a; color: #222; }
+::highlight(lit-current) { background: #ffab48; color: #191919; }
+/* Keep the controls anchored at the edge even when Find needs to move in. */
+.lit-page-find + .lit-topbar-right { margin-left: auto; flex: none; }
+.lit-db-peek-top { container: page-header / inline-size; }
+.lit-db-peek-top .lit-page-find { margin-inline: auto; }
+.lit-popover.lit-page-find {
+  position: relative;
+  flex: 0 1 400px;
+  min-width: 0;
+  min-height: 34px;
+  max-height: none;
+  margin-inline: 6px max(8px, var(--lit-find-gap, 16px));
+  padding: 2px 3px 2px 10px;
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  box-shadow: 0 0 0 2px var(--lit-accent-bg), var(--lit-shadow-sm);
+  animation: lit-find-in 160ms cubic-bezier(.2, .8, .2, 1);
+}
+@keyframes lit-find-in {
+  from { opacity: 0; transform: translateY(-5px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lit-popover.lit-page-find { animation: none; }
+}
+@container page-header (max-width: 1400px) {
+  .lit-page-find + .lit-topbar-right :is(.lit-edited, .lit-presence) { display: none; }
+}
+@container page-header (max-width: 960px) {
+  .lit-crumbs:has(+ .lit-page-find) .lit-private-chip { display: none; }
+}
+/* Reclaim the path first. Only the smallest panes need the entire row. */
+@container page-header (max-width: 700px) {
+  .lit-topbar:has(> .lit-page-find) > :is(.lit-crumbs, .lit-sidebar-toggle),
+  .lit-page-find + .lit-topbar-right :is(.lit-locked, .lit-access-chip),
+  .lit-db-peek-top:has(> .lit-page-find) > :is(.lit-db-peek-sep, .lit-db-peek-sep ~ button) { display: none; }
+  .lit-popover.lit-page-find { margin-inline: auto; }
+}
+@container page-header (max-width: 480px) {
+  :is(.lit-topbar, .lit-db-peek-top):has(> .lit-page-find) > :not(.lit-page-find) { display: none; }
+}
+.lit-popover.lit-page-find:has(> .lit-find-toggle) { padding-inline-start: 2px; }
+/* The replace row hangs below the top bar: the bar keeps the one-row footprint (2 + 30 + 2px). */
+.lit-popover.lit-page-find.lit-find-replacing { margin-bottom: -32px; }
+.lit-find-rows { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.lit-find-row { display: flex; align-items: center; min-width: 0; height: 30px; }
+.lit-page-find button.lit-find-toggle { width: 20px; height: auto; align-self: stretch; margin-inline-end: 6px; }
+.lit-page-find button.lit-find-option { width: 24px; height: 24px; flex: none; }
+.lit-page-find button.lit-find-option[aria-pressed="true"] { background: var(--lit-accent-bg); color: var(--lit-accent-text); }
+.lit-page-find button.lit-find-text-btn { width: auto; height: 26px; flex: none; padding: 0 8px; font-size: 13px; white-space: nowrap; color: var(--lit-text); }
+.lit-page-find input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  border: none;
+  font: inherit;
+}
+.lit-page-find [role="status"] {
+  flex: 0 0 10ch;
+  padding-inline: 4px;
+  text-align: end;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--lit-text-2);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.lit-page-find button { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 6px; color: var(--lit-text-2); }
+.lit-page-find button:enabled:hover { background: var(--lit-hover); }
+.lit-page-find button:disabled { opacity: .35; }
+
+.lit-title.lit-find-title, .lit-db-peek-title.lit-find-title {
+  position: absolute;
+  pointer-events: none;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+.lit-find-title:not(:empty) + textarea { opacity: 0; }

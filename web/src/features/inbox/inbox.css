@@ -1,0 +1,623 @@
+/* Inbox: sidebar row, panel and items. Also the person @mention in the editor. */
+
+/* ---------- sidebar row ---------- */
+/* The full width of the sidebar, like a page row (the badge at its end). */
+.lit-sidebar .lit-sidebar-actions .lit-side-btn.lit-inbox-btn {
+  flex: 1 0 100%;
+  width: 100%;
+}
+.lit-inbox-btn .lit-side-label {
+  flex: 1;
+}
+.lit-inbox-badge {
+  flex-shrink: 0;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: #eb5757;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.lit-workspace-invitations {
+  padding: 14px 16px 0;
+  text-align: start;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.lit-workspace-invitations h2 {
+  color: var(--lit-text-2);
+  font-size: 12px;
+  font-weight: 500;
+  margin: 0;
+}
+.lit-workspace-invitation {
+  padding: 10px 0 14px;
+  border-bottom: 1px solid var(--lit-border);
+}
+.lit-workspace-invitation strong {
+  font-weight: 600;
+}
+.lit-workspace-invitation [role="alert"] {
+  margin-top: 6px;
+  color: var(--lit-text-2);
+}
+
+/* ---------- panel ---------- */
+.lit-inbox-panel {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  z-index: 120;
+  width: 400px;
+  max-width: calc(100vw - 8px);
+  display: flex;
+  flex-direction: column;
+  background: var(--lit-bg);
+  color: var(--lit-text);
+  box-shadow:
+    rgba(15, 15, 15, 0.04) 1px 0 0 0,
+    rgba(15, 15, 15, 0.05) 3px 0 6px,
+    rgba(15, 15, 15, 0.08) 9px 0 24px;
+  user-select: none;
+}
+:root[data-theme="dark"] .lit-inbox-panel {
+  background: #202020;
+  box-shadow:
+    rgba(255, 255, 255, 0.06) 1px 0 0 0,
+    rgba(0, 0, 0, 0.3) 3px 0 6px,
+    rgba(0, 0, 0, 0.4) 9px 0 24px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lit-inbox-panel {
+    animation: lit-inbox-in 160ms ease-out;
+  }
+}
+@keyframes lit-inbox-in {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+}
+.lit-inbox-head {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 8px 0 16px;
+  flex-shrink: 0;
+}
+.lit-inbox-title {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lit-inbox-head-actions {
+  display: flex;
+  gap: 2px;
+}
+.lit-inbox-head .lit-icon-btn.lit-active {
+  background: var(--lit-hover-strong);
+}
+.lit-inbox-head .lit-inbox-filtered {
+  color: var(--lit-accent-text);
+}
+.lit-inbox-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 16px 8px;
+  flex-shrink: 0;
+}
+.lit-inbox-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 11px;
+  background: var(--lit-accent-bg);
+  color: var(--lit-accent-text);
+  font-size: 12px;
+  font-weight: 500;
+}
+.lit-inbox-chip:hover {
+  filter: brightness(0.96);
+}
+.lit-inbox-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 8px calc(24px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--lit-border);
+  overscroll-behavior: contain;
+}
+.lit-inbox-more {
+  padding: 12px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--lit-text-3);
+}
+.lit-inbox-check {
+  display: inline-flex;
+  color: var(--lit-text);
+}
+
+/* ---------- items ---------- */
+.lit-inbox-item {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  padding: 10px 10px 12px 22px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.lit-inbox-item + .lit-inbox-item {
+  margin-top: 1px;
+}
+.lit-inbox-item:hover {
+  background: var(--lit-hover);
+}
+.lit-inbox-item:focus-visible {
+  outline: 2px solid var(--lit-accent);
+  outline-offset: -2px;
+}
+.lit-inbox-item.lit-selected {
+  background: var(--lit-accent-bg);
+}
+.lit-inbox-dot {
+  position: absolute;
+  left: 8px;
+  top: 19px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--lit-accent);
+}
+.lit-inbox-avatar.lit-avatar {
+  width: 24px;
+  height: 24px;
+  font-size: 11px;
+  margin-top: 0;
+}
+/* Reminders have no person behind them: an alarm clock in the avatar's place. */
+.lit-inbox-reminder-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: var(--lit-red);
+  background: color-mix(in srgb, var(--lit-red) 12%, transparent);
+}
+.lit-inbox-body {
+  flex: 1;
+  min-width: 0;
+}
+.lit-inbox-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 24px;
+  padding-top: 2px;
+}
+.lit-inbox-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--lit-text-2);
+  overflow-wrap: anywhere;
+}
+.lit-inbox-item.lit-unread .lit-inbox-text {
+  color: var(--lit-text);
+}
+.lit-inbox-actor {
+  font-weight: 600;
+  color: var(--lit-text);
+}
+.lit-inbox-page {
+  font-weight: 500;
+  color: var(--lit-text);
+}
+.lit-inbox-page-icon {
+  display: inline-flex;
+  vertical-align: -2px;
+  margin-right: 3px;
+}
+.lit-inbox-page-icon svg {
+  color: var(--lit-text-2);
+}
+.lit-inbox-page-title {
+  border-bottom: 0.05em solid var(--lit-border-strong);
+}
+.lit-inbox-time {
+  flex-shrink: 0;
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--lit-text-3);
+  white-space: nowrap;
+}
+.lit-inbox-snippet {
+  margin-top: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--lit-border);
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--lit-text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+.lit-inbox-snippet-comment {
+  border: none;
+  border-left: 2px solid rgba(255, 203, 0, 0.8);
+  border-radius: 0;
+  padding: 0 0 0 10px;
+}
+.lit-inbox-prop {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--lit-text-2);
+}
+.lit-inbox-prop-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--lit-hover-strong);
+  color: var(--lit-text);
+  font-weight: 500;
+}
+.lit-inbox-prop-db {
+  color: var(--lit-text-3);
+}
+
+/* Hover actions: mark read/unread, archive. They cover the time. */
+.lit-inbox-actions {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: none;
+  gap: 1px;
+  padding: 2px;
+  border-radius: 6px;
+  background: var(--lit-popover);
+  box-shadow: var(--lit-shadow-sm);
+}
+.lit-inbox-item:hover .lit-inbox-actions,
+.lit-inbox-item:focus-within .lit-inbox-actions {
+  display: flex;
+}
+.lit-inbox-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  color: var(--lit-text-2);
+}
+.lit-inbox-action:is(:hover, :focus-visible) {
+  background: var(--lit-hover-strong);
+  color: var(--lit-text);
+}
+
+.lit-inbox-item.lit-menu-open .lit-inbox-actions {
+  display: flex;
+}
+
+/* Touch users cannot hover to reveal the reply and archive controls. */
+@media (hover: none) {
+  .lit-inbox-item {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    row-gap: 4px;
+    align-items: start;
+  }
+  .lit-inbox-actions {
+    display: flex;
+    grid-column: 2;
+    position: static;
+    background: transparent;
+    box-shadow: none;
+    padding: 0;
+  }
+  .lit-inbox-action {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* ---------- notifications of one page, grouped ---------- */
+.lit-inbox-group {
+  margin: 2px 0 6px;
+}
+.lit-inbox-group-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 28px;
+  padding: 0 10px 0 6px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--lit-text-2);
+  text-align: left;
+}
+.lit-inbox-group-head:hover {
+  background: var(--lit-hover);
+}
+.lit-inbox-group-caret {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  color: var(--lit-text-3);
+  transition: transform 120ms ease;
+}
+.lit-inbox-group.lit-collapsed .lit-inbox-group-caret {
+  transform: rotate(-90deg);
+}
+.lit-inbox-group-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.lit-inbox-group-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--lit-text);
+}
+.lit-inbox-group-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  color: var(--lit-text-3);
+  font-variant-numeric: tabular-nums;
+}
+.lit-inbox-group-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--lit-accent);
+}
+
+/* ---------- reply and react inline ---------- */
+.lit-inbox-reply {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 4px 4px 4px 10px;
+  border: 1px solid var(--lit-border-strong);
+  border-radius: 8px;
+  background: var(--lit-bg);
+  cursor: text;
+  user-select: text;
+}
+.lit-inbox-reply:focus-within {
+  border-color: var(--lit-accent);
+  box-shadow: 0 0 0 2px var(--lit-accent-bg);
+}
+.lit-inbox-reply textarea {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 0;
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: var(--lit-text);
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+}
+.lit-inbox-reply textarea::placeholder {
+  color: var(--lit-text-3);
+}
+.lit-inbox-reply-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--lit-accent);
+  color: var(--lit-on-accent);
+}
+.lit-inbox-reply-send:disabled {
+  background: var(--lit-hover-strong);
+  color: var(--lit-text-3);
+  cursor: default;
+}
+.lit-inbox-replied {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--lit-text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.lit-inbox-replied-who {
+  color: var(--lit-text-3);
+  margin-right: 4px;
+}
+.lit-inbox-reactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+.lit-inbox-reaction {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 11px;
+  border: 1px solid var(--lit-accent);
+  background: var(--lit-accent-bg);
+  font-size: 13px;
+}
+.lit-inbox-reaction span {
+  font-size: 12px;
+  color: var(--lit-accent-text);
+  font-variant-numeric: tabular-nums;
+}
+.lit-inbox-react-row {
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+}
+.lit-inbox-react {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  font-size: 18px;
+  line-height: 30px;
+}
+.lit-inbox-react:hover,
+.lit-inbox-react.lit-active {
+  background: var(--lit-hover-strong);
+}
+
+/* ---------- access requests ---------- */
+.lit-inbox-request {
+  margin-top: 4px;
+  cursor: default;
+}
+.lit-inbox-request-email {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--lit-text-3);
+  overflow-wrap: anywhere;
+}
+.lit-inbox-request-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.lit-inbox-request-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--lit-border-strong);
+  font-size: 13px;
+  color: var(--lit-text);
+}
+.lit-inbox-request-level:hover {
+  background: var(--lit-hover);
+}
+.lit-btn.lit-inbox-request-btn {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+
+/* ---------- "Notify me" ---------- */
+.lit-inbox-notify-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+/* ---------- empty ---------- */
+.lit-inbox-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: clamp(28px, 10vh, 72px) 24px;
+}
+.lit-inbox-empty-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  background: var(--lit-hover);
+  color: var(--lit-text-3);
+}
+.lit-inbox-empty-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--lit-text);
+}
+.lit-inbox-empty-text {
+  margin-top: 4px;
+  max-width: 280px;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--lit-text-2);
+}
+
+/* ---------- opening a notification: the block flashes ---------- */
+.lit-inbox-flash {
+  position: fixed;
+  z-index: 50;
+  pointer-events: none;
+  border-radius: 4px;
+  background: transparent;
+  animation: lit-inbox-flash 2s ease-out forwards;
+}
+@keyframes lit-inbox-flash {
+  0%,
+  35% {
+    background: color-mix(in srgb, var(--lit-accent) 16%, transparent);
+  }
+  100% {
+    background: transparent;
+  }
+}
+
+/* ---------- person mention in the editor ---------- */
+.lit-user-mention {
+  white-space: nowrap;
+  color: var(--lit-text);
+  font-weight: 500;
+  border-radius: 4px;
+  padding: 0 1px;
+  cursor: default;
+}
+.lit-user-mention-at {
+  color: var(--lit-text-3);
+  margin-right: 1px;
+}
+.lit-user-mention:hover {
+  background: var(--lit-hover-strong);
+}

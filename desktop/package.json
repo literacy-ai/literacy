@@ -1,0 +1,37 @@
+{
+  "name": "literacy-desktop",
+  "productName": "Literacy",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Take notes locally or connect to a shared Literacy server",
+  "license": "MIT",
+  "type": "module",
+  "main": "app/main.mjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.mjs",
+    "test:native": "node --test test/localPostgres.test.mjs test/stagePostgres.test.mjs test/updates.test.mjs",
+    "build": "npm --prefix .. run build && node scripts/build.mjs",
+    "build:mac": "npm run build -- mac",
+    "build:win": "npm run build -- win",
+    "build:linux": "npm run build -- linux",
+    "test:packaged": "node --test test/localBackups.smoke.mjs",
+    "test:packaged:interactive": "node --test --test-concurrency=1 test/*.smoke.mjs"
+  },
+  "devDependencies": {
+    "@electron/get": "5.1.1",
+    "@electron/notarize": "2.5.0",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.1"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.12"
+  },
+  "overrides": {
+    "semver@7": "7.8.6",
+    "tar@7": "8.1.9",
+    "minimatch@>=7 <11": "11.0.18"
+  },
+  "author": "Literacy Team",
+  "desktopName": "so.literacy.desktop"
+}

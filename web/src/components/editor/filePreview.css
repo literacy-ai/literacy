@@ -1,0 +1,98 @@
+.lit-editor [data-url^="/uploads/"] .bn-file-name-with-icon {
+  cursor: pointer;
+  border-radius: 5px;
+}
+.lit-editor [data-url^="/uploads/"] .bn-file-name-with-icon:hover { background: var(--lit-hover); }
+
+.lit-file-preview {
+  /* Keep the page tabs visible above the preview. */
+  top: var(--lit-tabs-bottom, 0px);
+  width: min(1200px, 95vw);
+  height: 94dvh;
+  max-width: none;
+  max-height: calc(100dvh - var(--lit-tabs-bottom, 0px));
+  padding: 0;
+  border: none;
+  outline: none; /* Initial focus is the dialog itself. Keep rings on its controls. */
+  border-radius: 10px;
+  color: var(--lit-text);
+  background: var(--lit-popover);
+  box-shadow: var(--lit-shadow);
+  overflow: hidden;
+}
+.lit-file-preview[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
+.lit-file-preview::backdrop { top: var(--lit-tabs-bottom, 0px); background: var(--lit-backdrop); }
+.lit-file-preview .lit-popover.lit-sheet-backdrop { top: var(--lit-tabs-bottom, 0px); }
+.lit-file-preview header { display: flex; align-items: center; gap: 4px; padding: 10px 12px 10px 16px; }
+.lit-file-preview bdi { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.lit-file-preview a { color: inherit; text-decoration: none; }
+.lit-file-preview object, .lit-file-preview video { width: 100%; height: 100%; }
+.lit-file-preview video { background: #101010; }
+.lit-file-preview p { align-self: center; margin: 0; padding: 20px; text-align: center; color: var(--lit-text-2); }
+
+.lit-file-preview[data-kind="Image"] {
+  width: 100%;
+  height: 100dvh;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: white;
+  --lit-hover-strong: rgb(255 255 255 / 12%);
+  --lit-text-2: #eee;
+}
+.lit-file-preview[data-kind="Image"]::backdrop { background: rgb(8 8 8 / 92%); }
+.lit-file-preview[data-kind="Image"] header {
+  background: #181818;
+  box-shadow: inset 0 -1px rgb(255 255 255 / 7%);
+}
+.lit-image-viewer {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+}
+.lit-file-image { display: flex; overflow: auto; container-type: size; cursor: zoom-out; overscroll-behavior: contain; }
+.lit-file-image button { margin: auto; flex: none; cursor: zoom-in; }
+.lit-file-image img { display: block; max-width: min(88cqw, 960px); max-height: min(86cqh, 680px); user-select: none; }
+.lit-file-image img.lit-zoomed { max-width: none; max-height: none; cursor: zoom-out; }
+.lit-file-image button:active img.lit-zoomed { cursor: grabbing; }
+.lit-image-zoom {
+  display: flex;
+  align-items: center;
+  justify-self: center;
+  padding: 3px;
+  margin: 10px 0 max(16px, env(safe-area-inset-bottom));
+  background: #252525;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 10px;
+}
+.lit-image-zoom .lit-ghost-btn {
+  width: 52px;
+  justify-content: center;
+  font-size: 13px;
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.lit-image-zoom button:disabled { cursor: default; opacity: 0.35; }
+@media (max-width: 600px) {
+  .lit-file-image img { max-width: 94cqw; max-height: 94cqh; }
+  .lit-image-zoom .lit-icon-btn { width: 38px; height: 38px; }
+  .lit-image-zoom .lit-ghost-btn { height: 38px; }
+}
+
+.lit-file-preview:is([data-kind="Audio"], [data-kind="File"]) {
+  width: min(560px, 95vw);
+  height: fit-content;
+  grid-template-rows: auto auto;
+}
+.lit-file-preview audio { width: calc(100% - 32px); margin: 12px 16px 20px; }
+.lit-file-preview[data-kind="Text"] { width: min(960px, 95vw); height: min(80dvh, 840px); }
+.lit-file-text { overflow: auto; overscroll-behavior: contain; background: var(--lit-bg); }
+.lit-file-text pre { margin: 0; padding: 20px; font: 14px/1.6 var(--lit-mono); white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; }
+@media (max-width: 600px) {
+  .lit-file-preview:is([data-kind="PDF"], [data-kind="Video"], [data-kind="Text"]) { width: 100%; height: 100dvh; border-radius: 0; }
+  .lit-file-preview header { display: grid; grid-template-columns: auto 1fr auto; padding: 4px 8px; }
+  .lit-file-preview bdi { grid-column: 1 / 3; margin-left: 8px; }
+  .lit-file-preview header button { grid-area: 1 / 3; width: 40px; height: 40px; }
+  .lit-file-preview header a { justify-self: start; height: 36px; }
+}

@@ -1,0 +1,108 @@
+.lit-reference {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  white-space: normal;
+  color: var(--lit-text);
+  text-align: start;
+}
+.lit-reference > .lit-page-block {
+  /* Chromium can otherwise treat the caret in the following empty
+     paragraph as inside this non-editable link and discard typing. */
+  user-select: none;
+  padding-inline-end: 32px;
+}
+.lit-editor [contenteditable="true"] .lit-reference[data-display="link"] { cursor: text; }
+.lit-reference[data-display="link"] > .lit-mention {
+  user-select: none;
+  max-width: 100%;
+  opacity: 0.85;
+}
+.lit-ref-options {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 24px;
+  border-radius: 5px;
+  color: var(--lit-text-2);
+  opacity: 0;
+  cursor: pointer;
+}
+.lit-reference:hover .lit-ref-options, .lit-ref-options:focus-visible { opacity: 1; }
+@media (hover: none) { .lit-ref-options { opacity: 1; } }
+.lit-ref-options:hover { background: var(--lit-hover); }
+.lit-reference[data-display="preview"] .lit-ref-options { top: 10px; inset-inline-end: 9px; }
+.lit-ref-summary span + span::before { content: " · "; color: var(--lit-text-3); }
+.lit-reference[data-display="embedded"] { margin-block: 10px; container-type: inline-size; }
+.lit-reference:has(.lit-ref-source) > .lit-page-block { padding-inline-end: 148px; }
+.lit-ref-source {
+  position: absolute;
+  inset-inline-end: 32px;
+  top: 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px;
+  color: var(--lit-text-2);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  border-radius: 5px;
+  text-decoration: none;
+  user-select: none;
+  cursor: pointer;
+}
+.lit-ref-source:hover, .lit-ref-source:focus-visible { background: var(--lit-hover); color: var(--lit-text); }
+.lit-ref-source:not(:has(~ .lit-ref-options)) { inset-inline-end: 0; }
+.lit-reference[data-display="embedded"] .lit-ref-options { top: 2px; }
+@container (max-width: 360px) {
+  .lit-ref-source span { display: none; }
+  .lit-reference:has(.lit-ref-source) > .lit-page-block { padding-inline-end: 64px; }
+}
+.lit-embed-header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-bottom: 4px;
+  font-size: 13px;
+  color: var(--lit-text-2);
+}
+.lit-embed-header a { color: inherit; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lit-embed-header button { display: none; cursor: pointer; border-radius: 5px; padding: 2px 6px; }
+.lit-editor .bn-editor[contenteditable="true"] .lit-embed-header button { display: block; }
+.lit-embed-header button:hover { background: var(--lit-hover); }
+.lit-embed-header a:hover { color: var(--lit-text); }
+.lit-reference[data-display="embedded"] .lit-page-block-title { font-size: 20px; font-weight: 650; box-shadow: none; }
+/* An embedded database grows with its rows and scrolls with the page, like a full-page one.
+   Only wide tables and boards scroll inside it, sideways; load limits keep long ones short. */
+.lit-reference .lit-db {
+  --db-pad: 0px;
+  font-family: var(--lit-font, inherit);
+  line-height: 1.5;
+  cursor: default;
+  user-select: text;
+}
+.lit-ref-input {
+  width: calc(100% - 16px);
+  margin: 2px 8px 8px;
+  border: 1px solid var(--lit-border-strong);
+  padding: 7px 9px;
+  border-radius: 6px;
+  color: var(--lit-text);
+  font: inherit;
+  background: var(--lit-bg);
+}
+.lit-ref-results { max-height: 280px; overflow-y: auto; }
+
+.lit-reference .lit-db-new-main { border-radius: 6px; }
+
+.lit-convert-table { display: grid; gap: 12px; padding: 12px; font-size: 14px; }
+.lit-convert-table .lit-ref-input { margin: 0; width: 100%; }
+.lit-convert-table label { display: flex; align-items: center; gap: 6px; }
+.lit-convert-table > div { color: var(--lit-text-2); line-height: 1.45; }
+.lit-convert-table footer { display: flex; justify-content: flex-end; gap: 8px; }

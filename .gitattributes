@@ -1,0 +1,2 @@
+# Keep the revision in server deployments built from git archive without copying .git.
+shared/build-info.txt export-subst

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#191919" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Installable (Add to Home Screen): iPhone and iPad show push notifications only for installed web apps. -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <title>Literacy</title>
+    <meta name="description" content="Open-source workspace for notes, wikis and databases." />
+      <script>
+      // Set the theme before the app loads, so dark mode has no white flash.
+      try {
+        var t = localStorage.getItem("lit:theme") || "system";
+        if (t === "system") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", t);
+        // The accent color (lib/theme.ts), so the first paint already has it.
+        var a = localStorage.getItem("lit:accent");
+        if (a && /^[a-z]+$/.test(a)) document.documentElement.setAttribute("data-accent", a);
+      } catch (e) {}
+    </script>
+    <script>
+      // Start loading the session, the sidebar and the open page while the app's code downloads
+      // (lib/api.ts takes these answers instead of asking again). Signed out, they are refused.
+      try {
+        // A reloaded desktop window can be in a different workspace from the
+        // server's last one. A refused preload falls back to normal bootstrap.
+        var ws = navigator.userAgent.includes("LiteracyDesktop/1") && sessionStorage.getItem("lit:desktop-workspace");
+        var lit = function (u) {
+          return fetch(u, { credentials: "same-origin", headers: ws && u === "/api/bootstrap" ? { "X-Workspace": ws } : {} })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .catch(function () { return null; });
+        };
+        var m = /^\/p\/([a-z0-9]+)/.exec(location.pathname);
+        if (!/^\/download\/?$/.test(location.pathname)) {
+          window.__litPreload = { me: lit("/auth/me"), bootstrap: lit("/api/bootstrap"), page: m ? { id: m[1], data: lit("/api/pages/" + m[1]) } : null };
+        }
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

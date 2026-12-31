@@ -1,0 +1,8 @@
+{
+  "appId": "so.literacy.mobile",
+  "appName": "Literacy",
+  "webDir": "www",
+  "loggingBehavior": "none",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "automatic" }
+}

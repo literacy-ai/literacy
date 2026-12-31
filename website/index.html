@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Literacy | Open-source workspace for notes, wikis and databases</title>
+    <meta
+      name="description"
+      content="Take notes offline on your computer, or build a shared wiki and track projects with your team."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#191919" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="canonical" href="https://literacy.so/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://literacy.so/" />
+    <meta property="og:site_name" content="Literacy" />
+    <meta property="og:title" content="Literacy | Open-source workspace for notes, wikis and databases" />
+    <meta property="og:image" content="https://literacy.so/assets/og.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta property="og:image:alt" content="Literacy. Open-source workspace for notes, wikis and databases." />
+    <meta
+      property="og:description"
+      content="Take notes offline on your computer, or build a shared wiki and track projects with your team."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://literacy.so/assets/og.png" />
+    <meta name="twitter:image:alt" content="Literacy. Open-source workspace for notes, wikis and databases." />
+
+    <link rel="preload" as="image" href="assets/shots/hero-light.webp" media="(prefers-color-scheme: light)" />
+    <link rel="preload" as="image" href="assets/shots/hero-dark.webp" media="(prefers-color-scheme: dark)" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="main.js" defer></script>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="i-github" viewBox="0 0 16 16">
+        <path
+          fill="currentColor"
+          d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.71 1.23 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0z"
+        />
+      </symbol>
+      <symbol id="i-discord" viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          d="M20.317 4.3698a19.7913 19.7913 0 0 0-4.8851-1.5152.0741.0741 0 0 0-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 0 0-.0785-.037 19.7363 19.7363 0 0 0-4.8852 1.515.0699.0699 0 0 0-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 0 0 .0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 0 0 .0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 0 0-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 0 1-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 0 1 .0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 0 1 .0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 0 1-.0066.1276 12.2986 12.2986 0 0 1-1.873.8914.0766.0766 0 0 0-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 0 0 .0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 0 0 .0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 0 0-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"
+        />
+      </symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24">
+        <rect x="8" y="8" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2" />
+        <path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" fill="none" stroke="currentColor" stroke-width="2" />
+      </symbol>
+      <symbol id="i-download" viewBox="0 0 24 24">
+        <path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor" /></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 4h3.5v16H7zM13.5 4H17v16h-3.5z" fill="currentColor" /></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24">
+        <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      </symbol>
+      <symbol id="i-status" viewBox="0 0 77 16">
+        <path fill="currentColor" d="M0 10h3v5H0zm5-3h3v8H5zm5-3h3v11h-3zm5-3h3v14h-3z"/>
+        <path d="M24 5q9-8 18 0m-15 4q6-5 12 0m-9 4q3-3 6 0" stroke="currentColor" stroke-width="3" fill="none"/>
+        <rect x="49" y="1.5" width="24" height="13" rx="4" fill="none" stroke="currentColor" opacity=".5"/>
+        <rect x="51" y="3.5" width="20" height="9" rx="2" fill="currentColor"/>
+        <path d="M75 6v4" stroke="currentColor" stroke-width="2" opacity=".5"/>
+      </symbol>
+    </svg>
+
+    <a class="skip" href="#main">Skip to content</a>
+    <span id="new-tab" hidden>Opens in a new tab</span>
+
+    <header class="site-header">
+      <nav class="wrap nav" aria-label="Main">
+        <a class="brand" href="#top" aria-label="Literacy, back to top">
+          <img src="assets/logo.svg" alt="" width="30" height="30" />
+          Literacy
+        </a>
+        <ul class="nav-links">
+          <li><a href="#product">Product</a></li>
+          <li><a href="#mobile">Mobile</a></li>
+          <li><a href="#import">Import</a></li>
+          <li><a href="#desktop">Desktop</a></li>
+          <li><a href="#self-host">Self-host</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+        <div class="nav-cta">
+          <a class="social" href="https://github.com/literacy-ai/literacy" target="_blank" rel="noopener" aria-describedby="new-tab">
+            <svg aria-hidden="true"><use href="#i-github" /></svg>
+            <span class="sr-only">GitHub</span>
+          </a>
+          <a class="social" href="https://discord.gg/Te9xsHqrX3" target="_blank" rel="noopener" aria-describedby="new-tab">
+            <svg class="discord-mark" aria-hidden="true"><use href="#i-discord" /></svg>
+            <span class="sr-only">Discord</span>
+          </a>
+          <a class="btn btn-primary btn-sm" href="#desktop"><span>Download<span class="nav-wide"> app</span></span></a>
+          <details class="nav-menu">
+            <summary aria-label="Menu"><svg width="20" height="20" aria-hidden="true"><use href="#i-menu" /></svg></summary>
+            <ul>
+              <li><a href="#product">Product</a></li>
+              <li><a href="#mobile">Mobile</a></li>
+              <li><a href="#import">Import</a></li>
+              <li><a href="#desktop">Desktop</a></li>
+              <li><a href="#self-host">Self-host</a></li>
+              <li><a href="#faq">FAQ</a></li>
+            </ul>
+          </details>
+        </div>
+      </nav>
+    </header>
+
+    <main id="main">
+      <!-- Hero -->
+      <section class="hero" id="top" aria-labelledby="hero-title">
+        <div class="wrap hero-copy">
+          <svg class="sketch paper" viewBox="0 0 200 190" aria-hidden="true">
+            <g transform="rotate(-12 100 95)">
+              <path d="M49 43 153 39 158 162 44 161Z" fill="#181818" />
+              <path d="M46 39 148 36 152 155 39 156Z" fill="#90dfcd" />
+              <path d="M34 22Q82 25 119 23L140 46 137 144Q82 142 31 146Z" fill="white" />
+              <path d="M119 24 118 47 139 46" fill="#beeede"/>
+              <path d="M50 44h35m-35 7h22" stroke-width="5"/>
+              <path d="M49 69h13v13H49zm0 25h13v13H49zm0 25h13v13H49z" fill="#fff"/>
+              <path d="m50 74 6 5 13-15m-19 36 6 5 14-17" stroke="#149c78" stroke-width="4"/>
+              <path d="m76 76 42-1m-42 26 31-1m-32 25 40-1"/>
+            </g>
+            <g transform="rotate(37 146 99)">
+              <path d="M136 47q9-4 18 0v88l-9 22-9-22Z" fill="#ffd56d"/>
+              <path d="M136 58h18V47q-8-4-18 0Z" fill="#ff998a"/>
+              <path d="M136 64h18m-9 0v69m-9 2q9-4 18 0l-9 22Z" fill="white"/>
+              <path d="m142 149 3 8 3-8Z" fill="black"/>
+            </g>
+            <path d="m8 49 11 2m-6-22 9 10m13-22 2 12M161 14q1 14 13 15-12 3-13 15-2-13-14-15 13-1 14-15Z" fill="#ffd56d" stroke="currentColor"/>
+          </svg>
+          <svg class="sketch coffee" viewBox="0 0 200 190" aria-hidden="true">
+            <ellipse cx="102" cy="146" rx="86" ry="22" fill="#181818"/>
+            <ellipse cx="99" cy="141" rx="86" ry="22" fill="#fff"/>
+            <ellipse cx="98" cy="139" rx="63" ry="13" fill="#181818"/>
+            <path d="M138 79Q190 58 183 96Q179 122 136 124l2-13Q164 111 169 96T140 93Z" fill="#92e3cc"/>
+            <path d="M40 73Q40 144 90 145Q148 149 149 73Z" fill="#92e3cc"/>
+            <ellipse cx="94.5" cy="73" rx="54.5" ry="15" fill="white"/>
+            <path d="M49 81C54 64 135 64 140 81Q100 96 49 81Z" fill="#181818"/>
+            <path d="M57 96q3 22 19 32" stroke="white" stroke-width="5"/>
+            <path d="M84 55C58 34 98 31 81 10m19 45c-17-16 20-20 6-43m11 45q-5-6 4-14t4-16M25 69Q24 54 10 52q15-2 15-17 2 15 15 17-12 2-15 17Zm133-12 8-12m2 19 13-5" stroke="currentColor" fill="none"/>
+          </svg>
+          <h1 id="hero-title">Open-source workspace for notes, wikis and <span>databases.<svg viewBox="0 0 420 24" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M4 19Q166 -5 415 13Q170 6 39 23L57 17Z" fill="currentColor" />
+          </svg></span></h1>
+          <p class="lead">Take notes offline on your computer, or build a shared wiki and track projects with your team.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://demo.literacy.so/">Try now</a>
+            <a class="btn btn-ghost" href="#desktop"><svg aria-hidden="true"><use href="#i-download" /></svg>Download app</a>
+          </div>
+          <nav class="benefits" aria-label="Product highlights">
+            <a href="#desktop"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="13" rx="2"/><path d="M4 17l-2 3h20l-2-3"/></svg>Local notes</a>
+            <a href="#collaboration"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1M16 4a4 4 0 0 1 0 8m2 3a5 5 0 0 1 4 5"/></svg>Live editing</a>
+            <a href="#mobile"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 5h4m-3 14h2"/></svg>Mobile apps</a>
+          </nav>
+        </div>
+        <div class="hero-shot">
+          <div class="frame">
+            <picture>
+              <source srcset="assets/shots/hero-dark.webp" media="(prefers-color-scheme: dark)" />
+              <img
+                src="assets/shots/hero-light.webp"
+                width="1280"
+                height="800"
+                fetchpriority="high"
+                alt="A private Kyoto trip plan with places to explore and a checklist. The sidebar shows personal favorites and a shared team wiki."
+              />
+            </picture>
+          </div>
+        </div>
+      </section>
+
+      <!-- Product tour -->
+      <section class="section" id="product" aria-labelledby="tour-title">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="eyebrow">Product tour</span>
+            <h2 id="tour-title">From personal notes to shared projects.</h2>
+            <p>Link each book on your reading list to your notes. Turn meeting notes into tasks on a shared board.</p>
+          </div>
+
+          <div class="tour">
+            <!-- Editor -->
+            <article class="row flip" aria-labelledby="t-editor">
+              <div class="row-copy">
+                <span class="eyebrow" style="--dot: #2783de">Pages and the block editor</span>
+                <h3 id="t-editor">Type <kbd>/</kbd> for any block.</h3>
+                <p>Write in blocks you can move, nest and turn into something else. Markdown shortcuts work as you type, and every block has a drag handle.</p>
+                <ul class="checks">
+                  <li>Headings, to-dos, toggles, callouts, quotes, code and dividers</li>
+                  <li>Tables, images, video, audio and file uploads</li>
+                  <li>Ten text colors and ten highlight colors</li>
+                  <li>@mention people and link pages, with backlinks</li>
+                </ul>
+              </div>
+              <div class="tint center" style="--tint: linear-gradient(160deg, var(--hl-blue), var(--hl-purple))">
+                <div class="frame fit">
+                  <picture>
+                    <source srcset="assets/shots/slash-dark.webp" media="(prefers-color-scheme: dark)" />
+                    <img src="assets/shots/slash-light.webp" width="514" height="734" loading="lazy" decoding="async" alt="Typing a slash below the Weekly sync agenda opens a menu of blocks, including headings, lists, pages and databases." />
+                  </picture>
+                </div>
+              </div>
+            </article>
+
+            <!-- Pages and sidebar -->
+            <article class="row bleed" aria-labelledby="t-pages">
+              <div class="row-copy">
+                <span class="eyebrow" style="--dot: #d9730d">Nested pages and the sidebar</span>
+                <h3 id="t-pages">Keep related pages together.</h3>
+                <p>Nest an itinerary and a packing list under a trip, or an engineering handbook inside a team wiki. Pin the pages you use most to Favorites in the sidebar.</p>
+                <ul class="checks">
+                  <li>Drag and drop to reorder and move pages</li>
+                  <li>Breadcrumbs, backlinks and a page outline</li>
+                  <li>Icons, covers, full width, small text, serif and mono fonts</li>
+                  <li>Version history, trash and restore</li>
+                </ul>
+              </div>
+              <div class="bleed-media">
+                <div class="frame">
+                  <picture>
+                    <source srcset="assets/shots/sidebar-dark.webp" media="(prefers-color-scheme: dark)" />
+                    <img src="assets/shots/sidebar-light.webp" width="960" height="720" loading="lazy" decoding="async" alt="The Engineering Handbook page inside Team Wiki. The sidebar shows Favorites, Shared, Private and Workspace sections, with Team Wiki expanded to show its sub-pages." />
+                  </picture>
+                </div>
+              </div>
+            </article>
+
+            <!-- Mobile -->
+            <article class="row flip" id="mobile" aria-labelledby="t-mobile">
+              <div class="row-copy">
+                <span class="eyebrow" style="--dot: var(--green)">iPhone and Android</span>
+                <h3 id="t-mobile">Your workspace in your pocket.</h3>
+                <p>Check your itinerary on the train, jot down an idea or update your team’s board. Connect to the same Literacy server you use on your computer.</p>
+                <p>Open Literacy in your mobile browser or <a href="https://github.com/literacy-ai/literacy/blob/main/mobile/README.md" target="_blank" rel="noopener" aria-describedby="new-tab">build the mobile apps from source</a>.</p>
+              </div>
+              <div class="phones">
+                <div class="phone-picker" role="group" aria-label="Mobile preview">
+                  <label><input type="radio" name="phone" value="iphone" aria-controls="iphone" checked />iPhone</label>
+                  <label><input type="radio" name="phone" value="android" aria-controls="android" />Android</label>
+                </div>
+                <div class="phone" id="iphone">
+                  <svg aria-hidden="true" viewBox="0 0 393 59">
+                    <text x="54" y="37" font-size="17" font-weight="600" fill="currentColor">9:41</text>
+                    <rect x="134" y="11" width="125" height="37" rx="19"/>
+                    <use href="#i-status" x="282" y="22" width="77" height="16"/>
+                  </svg>
+                  <picture>
+                    <source srcset="assets/shots/iphone-dark.webp" media="(prefers-color-scheme: dark)" />
+                    <img src="assets/shots/iphone-light.webp" width="393" height="759" loading="lazy" decoding="async" alt="Literacy on iPhone. A private Kyoto itinerary with highlighted places and a packing checklist." />
+                  </picture>
+                </div>
+                <div class="phone" id="android">
+                  <svg aria-hidden="true" viewBox="0 0 412 32">
+                    <text x="29" y="23" font-size="16" font-weight="500" fill="currentColor">9:41</text>
+                    <circle cx="206" cy="16" r="9"/>
+                    <path fill="currentColor" d="M326 13q10-8 20 0l-10 12zM346 24l15-15v15zM369 10h3V8h4v2h3v14h-10z"/>
+                  </svg>
+                  <picture>
+                    <source srcset="assets/shots/android-dark.webp" media="(prefers-color-scheme: dark)" />
+                    <img src="assets/shots/android-light.webp" width="412" height="859" loading="lazy" decoding="async" alt="Literacy on Android. A shared trip board with tasks grouped by status, owners and due dates." />
+                  </picture>
+                </div>
+              </div>
+            </article>
+
+            <!-- Databases -->
+            <article class="db" id="databases" aria-labelledby="t-db">
+              <div class="db-head">
+                <div>
+                  <span class="eyebrow" style="--dot: #0f7b6c">Databases</span>
+                  <h3 id="t-db">One database, five ways to see it.</h3>
+                  <p>Browse your reading list as a gallery of book covers. Switch a project board to a calendar to see when tasks are due. Each view uses the same data.</p>
+                </div>
+                <div class="tabs" role="tablist" aria-label="Database examples">
+                  <button role="tab" id="tab-board" aria-controls="panel-board" aria-selected="true">Board</button>
+                  <button role="tab" id="tab-table" aria-controls="panel-table" aria-selected="false" tabindex="-1">Table</button>
+                  <button role="tab" id="tab-calendar" aria-controls="panel-calendar" aria-selected="false" tabindex="-1">Calendar</button>
+                  <button role="tab" id="tab-gallery" aria-controls="panel-gallery" aria-selected="false" tabindex="-1">Gallery</button>
+                  <button role="tab" id="tab-list" aria-controls="panel-list" aria-selected="false" tabindex="-1">List</button>
+                  <button role="tab" id="tab-peek" aria-controls="panel-peek" aria-selected="false" tabindex="-1">Side peek</button>
+                </div>
+              </div>
+              <div class="tint">
+                <div class="frame">
+                  <div class="db-panel" role="tabpanel" id="panel-board" aria-labelledby="tab-board">
+                    <picture>
+                      <source srcset="assets/shots/board-dark.webp" media="(prefers-color-scheme: dark)" />
+                      <img src="assets/shots/board-light.webp" width="1040" height="800" loading="lazy" decoding="async" alt="Trip to Japan tasks grouped into Not started, In progress and Done on a board." />
+                    </picture>
+                  </div>
+                  <div class="db-panel" role="tabpanel" id="panel-table" aria-labelledby="tab-table" hidden>
+                    <picture>
+                      <source srcset="assets/shots/table-dark.webp" media="(prefers-color-scheme: dark)" />
+                      <img src="assets/shots/table-light.webp" width="1040" height="800" loading="lazy" decoding="async" alt="The same trip tasks in a table with each task’s status, owner and priority." />
+                    </picture>
+                  </div>
+                  <div class="db-panel" role="tabpanel" id="panel-calendar" aria-labelledby="tab-calendar" hidden>
+                    <picture>
+                      <source srcset="assets/shots/calendar-dark.webp" media="(prefers-color-scheme: dark)" />
+                      <img src="assets/shots/calendar-light.webp" width="1040" height="800" loading="lazy" decoding="async" alt="A monthly calendar showing the trip tasks on their due dates." />
+                    </picture>
+                  </div>
+                  <div class="db-panel" role="tabpanel" id="panel-gallery" aria-labelledby="tab-gallery" hidden>
+                    <picture>
+                      <source srcset="assets/shots/gallery-dark.webp" media="(prefers-color-scheme: dark)" />
+                      <img src="assets/shots/gallery-light.webp" width="1040" height="800" loading="lazy" decoding="async" alt="A Design system database as a gallery of cards with colorful covers, each with a status, an owner and a date." />
+                    </picture>
+                  </div>
+                  <div class="db-panel" role="tabpanel" id="panel-list" aria-labelledby="tab-list" hidden>
+                    <picture>
+                      <source srcset="assets/shots/list-dark.webp" media="(prefers-color-scheme: dark)" />
+                      <img src="assets/shots/list-light.webp" width="1040" height="800" loading="lazy" decoding="async" alt="Trip to Japan tasks in a list sorted by due date." />
+                    </picture>
+                  </div>
+                  <div class="db-panel" role="tabpanel" id="panel-peek" aria-labelledby="tab-peek" hidden>
+                    <picture>
+                      <source srcset="assets/shots/peek-dark.webp" media="(prefers-color-scheme: dark)" />
+                      <img src="assets/shots/peek-light.webp" width="1280" height="800" loading="lazy" decoding="async" alt="The Plan a day in Kyoto task opens alongside the table with its properties, goal and checklist." />
+                    </picture>
+                  </div>
+                </div>
+              </div>
+              <div class="db-facts">
+                <div>
+                  <h4>16 property types</h4>
+                  <p>Text, number, select, status, date, person, relation, checkbox, URL and more.</p>
+                </div>
+                <div>
+                  <h4>Filters and sorts</h4>
+                  <p>Save filters for a view or narrow the list just for yourself.</p>
+                </div>
+                <div>
+                  <h4>Rows are pages</h4>
+                  <p>Every row has its own page, with row templates to start from.</p>
+                </div>
+                <div>
+                  <h4>Bring your data</h4>
+                  <p>Import a CSV as a database, or bring databases over from Notion.</p>
+                </div>
+              </div>
+            </article>
+
+            <!-- Collaboration -->
+            <article class="wide" id="collaboration" aria-labelledby="t-collab">
+              <div class="wide-head">
+                <div>
+                  <span class="eyebrow" style="--dot: #e5534b">Real-time collaboration</span>
+                  <h3 id="t-collab">Write together, live.</h3>
+                </div>
+                <div>
+                  <p>On a shared server, you can edit the same page together. See who’s there and follow their changes as they type.</p>
+                  <ul class="checks">
+                    <li>Live cursors with names, and avatars of who is here</li>
+                    <li>Automatic snapshots you can restore later</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="tint" style="--tint: linear-gradient(135deg, var(--hl-pink), var(--hl-yellow))">
+                <div class="frame media wide-frame" data-video-light="assets/video/collab-light.mp4" data-video-dark="assets/video/collab-dark.mp4">
+                  <picture>
+                    <source srcset="assets/shots/collab-poster-dark.webp" media="(prefers-color-scheme: dark)" />
+                    <img src="assets/shots/collab-poster-light.webp" width="1040" height="620" loading="lazy" decoding="async" alt="Two teammates typing on the Launch plan page at the same time. Cursors labeled Sam Rivera and Alex Kim show where each one is writing." />
+                  </picture>
+                </div>
+              </div>
+              <p class="db-caption">Recorded in Literacy: Sam and Alex add a line each to the same page while Maya watches.</p>
+            </article>
+
+            <!-- Comments and inbox -->
+            <article class="duo" aria-labelledby="t-comments">
+              <div class="duo-main">
+                <div class="row-copy">
+                  <span class="eyebrow" style="--dot: #9065e0">Comments and inbox</span>
+                  <h3 id="t-comments">Discuss right on the text.</h3>
+                  <p>Select any words and comment, or comment on a whole block. Mention a teammate and it lands in their Inbox, together with replies, assignments and pages shared with them.</p>
+                  <ul class="checks">
+                    <li>Threads with replies, reactions and resolve</li>
+                    <li>Inbox with unread badge, archive and a mentions filter</li>
+                    <li>Database assignments notify the new owner</li>
+                  </ul>
+                </div>
+                <div class="tint" style="--tint: var(--hl-purple)">
+                  <div class="frame">
+                    <picture>
+                      <source srcset="assets/shots/comments-dark.webp" media="(prefers-color-scheme: dark)" />
+                      <img src="assets/shots/comments-light.webp" width="562" height="278" loading="lazy" decoding="async" alt="A comment thread on highlighted text. Sam Rivera asks whether 500 teams is realistic and Alex Kim replies." />
+                    </picture>
+                  </div>
+                </div>
+              </div>
+              <div class="duo-side">
+                <div class="frame">
+                  <picture>
+                    <source srcset="assets/shots/inbox-dark.webp" media="(prefers-color-scheme: dark)" />
+                    <img src="assets/shots/inbox-light.webp" width="400" height="640" loading="lazy" decoding="async" alt="The Inbox panel with six unread items: a mention, comments, a reply, a database assignment and a shared page." />
+                  </picture>
+                </div>
+              </div>
+            </article>
+
+            <!-- Sharing -->
+            <article class="row flip" aria-labelledby="t-share">
+              <div class="row-copy">
+                <span class="eyebrow" style="--dot: #0f7b6c">Sharing</span>
+                <h3 id="t-share">Pick who can read or edit.</h3>
+                <p>Share a handbook with everyone in your workspace or invite one person to comment on a draft. Subpages inherit access from their parent unless you change it.</p>
+                <ul class="checks">
+                  <li>Four levels: Full access, Can edit, Can comment, Can view</li>
+                  <li>Invite guests from outside your team by email address</li>
+                  <li>AI agents get exactly the access of the person they act for</li>
+                </ul>
+              </div>
+              <div class="tint center" style="--tint: var(--hl-green)">
+                <div class="frame fit">
+                  <picture>
+                    <source srcset="assets/shots/share-dark.webp" media="(prefers-color-scheme: dark)" />
+                    <img src="assets/shots/share-light.webp" width="516" height="464" loading="lazy" decoding="async" alt="The Share menu of a private page: Maya Chen has full access, Alex Kim can comment, Sam Rivera can edit, and an invited guest can view. General access is set to Only people invited." />
+                  </picture>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-soft" id="import" aria-labelledby="import-title">
+        <div class="wrap migration">
+          <div>
+            <span class="eyebrow">Import from Notion</span>
+            <h2 id="import-title">Move in over coffee.</h2>
+            <p>Start with a notebook or a project. Check the pages and databases you use every day before bringing over the whole workspace.</p>
+            <ol>
+              <li><h4>Export from Notion</h4>Open the project page’s ••• menu and choose Export. Select HTML and include subpages and files. Keep related databases in the same export.</li>
+              <li><h4>Drop in the ZIP</h4>In Literacy, open Settings → Import &amp; export → Notion. Leave “Import as private” checked and drop in the original ZIP, up to 1 GiB.</li>
+              <li><h4>Check your work</h4>Review any warnings, follow a link to a nested page and check a few database rows before you share the project.</li>
+            </ol>
+          </div>
+          <picture class="frame">
+            <source srcset="assets/shots/import-dark.webp" media="(prefers-color-scheme: dark)" />
+            <img src="assets/shots/import-light.webp" width="804" height="566" loading="lazy" alt="Notion import in Literacy Settings with Import as private checked." />
+          </picture>
+        </div>
+      </section>
+
+      <!-- Desktop and self-hosting -->
+      <section class="section" id="get-started" aria-labelledby="host-title">
+        <div class="wrap">
+          <div class="section-head" id="desktop">
+            <span class="eyebrow">Get started</span>
+            <h2 id="host-title">Download Literacy</h2>
+            <p>One desktop app for offline notes and shared workspaces.</p>
+            <p id="desktop-release"><a href="https://github.com/literacy-ai/literacy/releases/latest" target="_blank" rel="noopener" aria-describedby="new-tab">Get the latest installers on GitHub</a></p>
+            <template id="installer-options">
+              <div class="installers">
+                <div class="tabs" role="tablist" aria-label="Download Literacy Desktop">
+                  <button type="button" role="tab" id="os-mac" aria-controls="download-mac" aria-selected="true">macOS</button>
+                  <button type="button" role="tab" id="os-win" aria-controls="download-win" aria-selected="false" tabindex="-1">Windows</button>
+                  <button type="button" role="tab" id="os-linux" aria-controls="download-linux" aria-selected="false" tabindex="-1">Linux</button>
+                </div>
+                <div id="download-mac" role="tabpanel" aria-labelledby="os-mac">
+                  <a class="btn btn-primary" href="https://github.com/literacy-ai/literacy/releases/latest/download/Literacy-mac-arm64.dmg" aria-label="Download for Mac with Apple silicon"><svg aria-hidden="true"><use href="#i-download" /></svg>Apple silicon</a>
+                  <a class="btn btn-primary" href="https://github.com/literacy-ai/literacy/releases/latest/download/Literacy-mac-x64.dmg" aria-label="Download for Mac with Intel"><svg aria-hidden="true"><use href="#i-download" /></svg>Intel</a>
+                  <p>Find your chip in the Apple menu → About This Mac.</p>
+                  <p>The app isn’t signed yet, so macOS shows a warning the first time. Close it, then choose Open Anyway in System Settings → Privacy &amp; Security.</p>
+                </div>
+                <div id="download-win" role="tabpanel" aria-labelledby="os-win" hidden>
+                  <a class="btn btn-primary" href="https://github.com/literacy-ai/literacy/releases/latest/download/Literacy-win-x64.exe" aria-label="Download for Windows with Intel / AMD"><svg aria-hidden="true"><use href="#i-download" /></svg>Intel / AMD</a>
+                  <a class="btn btn-primary" href="https://github.com/literacy-ai/literacy/releases/latest/download/Literacy-win-arm64.exe" aria-label="Download for Windows on Arm64"><svg aria-hidden="true"><use href="#i-download" /></svg>Arm64</a>
+                  <p>Check System type in Settings → System → About.</p>
+                  <p>The app isn’t signed yet, so Windows may show a warning the first time. Click More info → Run anyway.</p>
+                </div>
+                <div id="download-linux" role="tabpanel" aria-labelledby="os-linux" hidden>
+                  <a class="btn btn-primary" href="https://github.com/literacy-ai/literacy/releases/latest/download/Literacy-linux-x64.AppImage" aria-label="Download Linux AppImage for x86_64"><svg aria-hidden="true"><use href="#i-download" /></svg>x86_64</a>
+                  <a class="btn btn-primary" href="https://github.com/literacy-ai/literacy/releases/latest/download/Literacy-linux-arm64.AppImage" aria-label="Download Linux AppImage for aarch64"><svg aria-hidden="true"><use href="#i-download" /></svg>aarch64</a>
+                  <p>Run <code>uname -m</code> to choose the matching AppImage.</p>
+                </div>
+              </div>
+            </template>
+          </div>
+          <div class="host-grid">
+            <article id="local" aria-labelledby="desktop-title">
+              <span class="eyebrow" style="--dot: var(--green)">Local</span>
+              <h3 id="desktop-title">Write offline</h3>
+              <p>Keep a journal, collect research or plan a trip. Write and search offline, with your notes and files saved on your computer.</p>
+              <p>Open Literacy and choose <strong>Work on this computer</strong>. No account or Docker needed.</p>
+              <details>
+                <summary>Build the desktop app from source</summary>
+                <p>Check the <a href="https://github.com/literacy-ai/literacy/blob/main/desktop/README.md#local-workspaces" target="_blank" rel="noopener" aria-describedby="new-tab">desktop guide</a> for system requirements. Get the <a href="https://github.com/literacy-ai/literacy" target="_blank" rel="noopener" aria-describedby="new-tab">source code</a> and open the project folder in a terminal.</p>
+                <div class="code">
+                  <div class="code-head">
+                    <span>From the project folder</span>
+                    <button class="copy" type="button" data-copy="npm ci &amp;&amp; cd desktop &amp;&amp; npm ci &amp;&amp; npm run build">
+                      <svg aria-hidden="true"><use href="#i-copy" /></svg><span>Copy</span>
+                    </button>
+                  </div>
+                  <pre><code>npm ci
+cd desktop
+npm ci
+npm run build</code></pre>
+                </div>
+                <p>Find the Literacy app in <code>desktop/dist</code>. Rebuild from source to update it.</p>
+              </details>
+            </article>
+            <article id="self-host" aria-labelledby="server-title">
+              <span class="eyebrow" style="--dot: var(--blue)">Server</span>
+              <h3 id="server-title">Host your own server</h3>
+              <p>Open your notes across devices or invite your team. Edit pages together, discuss changes and keep project tasks in one place.</p>
+              <p>Connect to your team’s server or <a href="https://github.com/literacy-ai/literacy/blob/main/docs/deploy.md#shared-sign-in" target="_blank" rel="noopener" aria-describedby="new-tab">set up your own</a>. Keep drafts private and choose which pages to share.</p>
+              <details>
+                <summary>Docker Compose commands</summary>
+                <p>This starts a personal server without sign-in. Keep it local until you configure HTTPS and OpenID Connect.</p>
+                <div class="code">
+                  <div class="code-head">
+                    <span>Git and Docker Compose</span>
+                    <button class="copy" type="button" data-copy="git clone https://github.com/literacy-ai/literacy.git &amp;&amp; cd literacy &amp;&amp; mkdir -p data &amp;&amp; docker compose up -d --build">
+                      <svg aria-hidden="true"><use href="#i-copy" /></svg><span>Copy</span>
+                    </button>
+                  </div>
+                  <pre><code>git clone https://github.com/literacy-ai/literacy.git
+cd literacy
+mkdir -p data
+docker compose up -d --build</code></pre>
+                </div>
+                <p>Open <code>http://localhost:18370</code> in your browser.</p>
+              </details>
+            </article>
+          </div>
+          <div class="host-facts">
+            <div>
+              <h4>Take your notes with you</h4>
+              <p>Export pages to Markdown or <a href="https://github.com/literacy-ai/literacy/blob/main/docs/workspace-files.md" target="_blank" rel="noopener" aria-describedby="new-tab">copy a workspace</a> between your computer and a server. The copies stay separate.</p>
+            </div>
+            <div>
+              <h4>Automatic backups</h4>
+              <p>The desktop app backs up local workspaces on your computer. On a server, set a recovery key to enable backups.</p>
+            </div>
+            <div>
+              <h4>Open source</h4>
+              <p>Get the <a href="https://github.com/literacy-ai/literacy" target="_blank" rel="noopener" aria-describedby="new-tab">source code</a> or follow the <a href="https://github.com/literacy-ai/literacy/blob/main/CONTRIBUTING.md#local-development" target="_blank" rel="noopener" aria-describedby="new-tab">development guide</a>. Literacy is MIT licensed.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- AI agents -->
+      <section class="section agents" id="agents" aria-labelledby="agents-title">
+        <div class="wrap agents-grid">
+          <div>
+            <span class="eyebrow">AI agents over MCP</span>
+            <h2 id="agents-title">Bring your own AI.</h2>
+            <p class="lead">
+              Connect your assistant to your Literacy server. Ask it to pull together your notes on a topic, update a project plan or find tasks assigned to you.
+            </p>
+            <ul class="checks">
+              <li>Tools for pages, databases, comments and your Inbox</li>
+              <li>MCP and a REST API with an OpenAPI spec</li>
+              <li>Sign in with OAuth, or use a personal access token</li>
+              <li>Agents see only what you can see, and do only what you can do</li>
+              <li>Their edits appear live for everyone on the page</li>
+            </ul>
+            <div class="clients" aria-label="Works with">
+              <span>ChatGPT</span><span>Claude</span><span>OpenCode</span><span>Any MCP client</span>
+            </div>
+            <div class="code">
+              <div class="code-head">
+                <span>Connect OpenCode</span>
+                <button class="copy" type="button" data-copy="opencode mcp add literacy --global --url https://your-literacy.example.com/mcp">
+                  <svg aria-hidden="true"><use href="#i-copy" /></svg><span>Copy</span>
+                </button>
+              </div>
+              <pre><code>opencode mcp add literacy --global \
+  --url https://your-literacy.example.com/mcp</code></pre>
+            </div>
+          </div>
+
+          <div>
+            <div class="chat" role="figure" aria-label="An example request to an AI assistant connected to Literacy">
+              <div class="chat-head"><span>Example: Claude with the Literacy connector</span><span>MCP</span></div>
+              <div class="chat-body">
+                <p class="msg-user">Add a Risks section to the Launch plan. Alex is staffing support in launch week.</p>
+                <p class="tool"><b>search</b> "Launch plan" <span class="ok">1 page</span></p>
+                <p class="tool"><b>fetch</b> Launch plan <span class="ok">done</span></p>
+                <p class="tool"><b>insert_blocks</b> heading and 3 bullets <span class="ok">done</span></p>
+                <p class="msg-ai">I added a Risks section to Launch plan with three items, and mentioned Alex Kim on the launch week support item.</p>
+              </div>
+            </div>
+            <div class="agent-media">
+              <div class="frame media" data-video-light="assets/video/agent-dark.mp4" data-video-dark="assets/video/agent-dark.mp4">
+                <img src="assets/shots/agent-poster-dark.webp" width="770" height="560" loading="lazy" decoding="async" alt="The Launch plan page as an agent adds a Risks heading and three bullets, one after another." />
+              </div>
+              <p class="agent-caption">Watch an agent add a section to an open page. Recorded in Literacy through its agent API.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- The smaller things -->
+      <section class="section section-soft" aria-labelledby="details-title">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="eyebrow" style="--dot: #d9730d">And the details</span>
+            <h2 id="details-title">Shortcuts for everyday work.</h2>
+          </div>
+          <div class="bento">
+            <div class="tile t-blue">
+              <div class="tile-copy">
+                <h3>Quick search</h3>
+                <p>Press <kbd data-modifier>Ctrl/⌘</kbd> <kbd>K</kbd> to find a page or database row. Search by title or a phrase you remember.</p>
+              </div>
+              <div class="tile-media palette">
+                <picture>
+                  <source srcset="assets/shots/search-dark.webp" media="(prefers-color-scheme: dark)" />
+                  <img src="assets/shots/search-light.webp" width="768" height="504" loading="lazy" decoding="async" alt="Quick search with matches for “launch” highlighted and filters for title, author and date." />
+                </picture>
+              </div>
+            </div>
+            <div class="tile t-pink">
+              <div class="tile-copy">
+                <h3>Command palette</h3>
+                <p>Press <kbd data-modifier>Ctrl/⌘</kbd> <kbd>P</kbd> and type what you want to do. Move a page, copy its link, or open Settings.</p>
+              </div>
+              <div class="tile-media palette">
+                <picture>
+                  <source srcset="assets/shots/commands-dark.webp" media="(prefers-color-scheme: dark)" />
+                  <img src="assets/shots/commands-light.webp" width="768" height="504" loading="lazy" decoding="async" alt="Command palette with “Move page to…” selected among the actions for the current page." />
+                </picture>
+              </div>
+            </div>
+            <div class="tile t-yellow">
+              <div class="tile-copy">
+                <h3>Import from Notion</h3>
+                <p>Start with a single project. <a href="#import">See the three import steps</a>.</p>
+              </div>
+              <div class="tile-media">
+                <div class="frame crop" style="--zoom: 1.25">
+                  <picture>
+                    <source srcset="assets/shots/import-dark.webp" media="(prefers-color-scheme: dark)" />
+                    <img src="assets/shots/import-light.webp" width="804" height="566" loading="lazy" decoding="async" alt="Import settings with options for Notion, Literacy, Markdown and CSV files." />
+                  </picture>
+                </div>
+              </div>
+            </div>
+            <div class="tile t-purple">
+              <div class="tile-copy">
+                <h3>Templates</h3>
+                <p>Save a journal entry or a meeting agenda as a template. Start a fresh page from it in one click.</p>
+              </div>
+              <div class="tile-media">
+                <div class="frame">
+                  <picture>
+                    <source srcset="assets/shots/templates-dark.webp" media="(prefers-color-scheme: dark)" />
+                    <img src="assets/shots/templates-light.webp" width="604" height="328" loading="lazy" decoding="async" alt="The Templates menu offers a daily journal, meeting notes, a project brief, a recipe, a trip plan and a weekly 1:1." />
+                  </picture>
+                </div>
+              </div>
+            </div>
+            <div class="tile t-green">
+              <div class="tile-copy">
+                <h3>Light and dark</h3>
+                <p>Follows your system, or pick one. Drag the handle to compare.</p>
+              </div>
+              <div class="tile-media">
+                <div class="compare-theme">
+                  <img src="assets/shots/editor-light.webp" width="960" height="720" loading="lazy" decoding="async" alt="The Launch plan page in the light theme." />
+                  <img class="dark-half" src="assets/shots/editor-dark.webp" width="960" height="720" loading="lazy" decoding="async" alt="The same page in the dark theme." />
+                  <span class="divider" aria-hidden="true"></span>
+                  <input type="range" min="0" max="100" value="50" aria-label="Move the split between the light and dark theme" />
+                </div>
+              </div>
+            </div>
+            <div class="tile">
+              <div class="tile-copy">
+                <h3>Small things, done right</h3>
+                <p>The everyday tools that make a workspace feel like home.</p>
+                <ul class="mini-list">
+                  <li><b>Version history</b><span>Restore any snapshot of a page.</span></li>
+                  <li><b>Trash</b><span>Restore deleted pages for 30 days by default.</span></li>
+                  <li><b>Duplicate and move</b><span>Copy a page or move it anywhere.</span></li>
+                  <li><b>Markdown export</b><span>Download any page as Markdown.</span></li>
+                  <li><b>Favorites</b><span>Pin the pages you open every day.</span></li>
+                  <li><b>Backlinks</b><span>See every page that links here.</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section class="section" id="faq" aria-labelledby="faq-title">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="eyebrow">FAQ</span>
+            <h2 id="faq-title">Questions, answered.</h2>
+          </div>
+          <div class="faq">
+            <details>
+              <summary>Can I take notes offline?</summary>
+              <div class="answer">
+                <p>Yes. Choose <strong>Work on this computer</strong> in the <a href="#desktop">desktop app</a> to write, search and organize your notes without an internet connection.</p>
+              </div>
+            </details>
+            <details>
+              <summary>Can I use both a local workspace and a team server?</summary>
+              <div class="answer">
+                <p>Yes. Open <strong>Settings → Local or server</strong> in the desktop app to switch. Your pages stay where they are. To copy a workspace, download a <code>.literacy</code> file in <strong>Settings → Import &amp; export</strong>. Switch locations and choose <strong>Literacy</strong> in the same panel to import it. The copies don’t sync.</p>
+              </div>
+            </details>
+            <details>
+              <summary>How is Literacy different from Notion?</summary>
+              <div class="answer">
+                <p>Both organize work around pages and databases. Literacy is open source and you can host it yourself. You can keep your data on your laptop or your team’s server and export your notes as Markdown.</p>
+              </div>
+            </details>
+            <details>
+              <summary>Can I move my Notion workspace over?</summary>
+              <div class="answer">
+                <p>Yes. <a href="#import">Start with one project</a> and export it as HTML for the most detail. Markdown and CSV work too. Formulas and rollups import as values. You may need to rebuild some views. Comments and sharing permissions stay in Notion.</p>
+              </div>
+            </details>
+            <details>
+              <summary>Does Literacy have AI built in?</summary>
+              <div class="answer">
+                <p>No. You can connect Claude, ChatGPT or another MCP client to a Literacy server to search notes, edit pages and query databases. You pay your AI provider directly.</p>
+              </div>
+            </details>
+            <details>
+              <summary>Is self-hosting really free?</summary>
+              <div class="answer">
+                <p>Yes. Literacy is MIT licensed. You supply the server and storage.</p>
+              </div>
+            </details>
+            <details>
+              <summary>What do I need to self-host it?</summary>
+              <div class="answer">
+                <p>Docker Compose starts Literacy and PostgreSQL together. You can also run them directly with Node.js 22 or newer and PostgreSQL 16 or newer. Before sharing, set up HTTPS and a sign-in provider such as Google or Keycloak. The <a href="https://github.com/literacy-ai/literacy/blob/main/docs/deploy.md" target="_blank" rel="noopener" aria-describedby="new-tab">deploy guide</a> has the steps.</p>
+              </div>
+            </details>
+            <details>
+              <summary>Where can I use Literacy?</summary>
+              <div class="answer">
+                <p>The <a href="#desktop">desktop app</a> for macOS, Windows and Linux lets you work locally or connect to a server. You can also open your server in a browser or use the <a href="#mobile">iPhone or Android app</a>.</p>
+              </div>
+            </details>
+            <details>
+              <summary>Who can see my pages?</summary>
+              <div class="answer">
+                <p>Local workspaces are private to your user account on the computer. On a server, you can keep pages private, share with people you invite or give the whole workspace access. Connected agents use your permissions.</p>
+              </div>
+            </details>
+            <section class="support" id="support" aria-labelledby="support-title">
+              <div>
+                <h3 id="support-title">Still have questions?</h3>
+                <p>Look for answers in <a href="https://github.com/literacy-ai/literacy/issues?q=is%3Aissue" target="_blank" rel="noopener" aria-describedby="new-tab">GitHub Issues</a>, or join our Discord to get help and share ideas.</p>
+              </div>
+              <div class="support-actions">
+                <a class="btn btn-discord" href="https://discord.gg/Te9xsHqrX3" target="_blank" rel="noopener" aria-describedby="new-tab">
+                  <svg aria-hidden="true"><use href="#i-discord" /></svg>
+                  Join our Discord
+                </a>
+                <a class="btn btn-ghost" href="https://github.com/literacy-ai/literacy/issues/new?template=question.md" target="_blank" rel="noopener" aria-describedby="new-tab">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+                    <path d="M7 4h10a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-7l-6 4v-5a4 4 0 0 1-1-3V8a4 4 0 0 1 4-4Z" />
+                  </svg>
+                  Ask a question
+                </a>
+                <a class="btn btn-ghost" href="https://github.com/literacy-ai/literacy/issues/new?template=bug.md" target="_blank" rel="noopener" aria-describedby="new-tab">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                    <rect x="6.5" y="7.5" width="11" height="14" rx="5.5" />
+                    <path d="M9 8V6a3 3 0 0 1 6 0v2M7 11 3.5 9M6.5 15h-4M7 18l-3.5 2M17 11l3.5-2M17.5 15h4M17 18l3.5 2M12 13v4" />
+                  </svg>
+                  Report a bug
+                </a>
+              </div>
+              <p class="support-note">Leave private details out of issues and Discord. <a href="https://github.com/literacy-ai/literacy/blob/main/SECURITY.md" target="_blank" rel="noopener" aria-describedby="new-tab">Report security problems privately</a>.</p>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- Closing -->
+      <section class="final" aria-labelledby="final-title">
+        <div class="wrap">
+          <img class="mark-big" src="assets/logo.svg" alt="" width="72" height="72" />
+          <h2 id="final-title">Start with one page.</h2>
+          <p>Write your next journal entry or sketch out a project with your team.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://demo.literacy.so/">Try now</a>
+            <a class="btn btn-ghost" href="#desktop"><svg aria-hidden="true"><use href="#i-download" /></svg>Download app</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="foot-grid">
+          <div>
+            <a class="brand" href="#top"><img src="assets/logo.svg" alt="" width="30" height="30" />Literacy</a>
+            <p>Open-source workspace for notes, wikis and databases.</p>
+            <div class="foot-social">
+              <a class="social" href="https://github.com/literacy-ai/literacy" target="_blank" rel="noopener" aria-describedby="new-tab">
+                <svg aria-hidden="true"><use href="#i-github" /></svg>
+                <span class="sr-only">GitHub</span>
+              </a>
+              <a class="social" href="https://discord.gg/Te9xsHqrX3" target="_blank" rel="noopener" aria-describedby="new-tab">
+                <svg class="discord-mark" aria-hidden="true"><use href="#i-discord" /></svg>
+                <span class="sr-only">Discord</span>
+              </a>
+            </div>
+          </div>
+          <div>
+            <h4>Product</h4>
+            <ul>
+              <li><a href="#product">Tour</a></li>
+              <li><a href="#mobile">Mobile apps</a></li>
+              <li><a href="#agents">AI agents</a></li>
+              <li><a href="#support">Support</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Docs</h4>
+            <ul>
+              <li><a href="https://github.com/literacy-ai/literacy#readme" target="_blank" rel="noopener" aria-describedby="new-tab">Read me</a></li>
+              <li><a href="https://github.com/literacy-ai/literacy/blob/main/desktop/README.md#local-workspaces" target="_blank" rel="noopener" aria-describedby="new-tab">Desktop app</a></li>
+              <li><a href="https://github.com/literacy-ai/literacy/blob/main/docs/deploy.md" target="_blank" rel="noopener" aria-describedby="new-tab">Deploy guide</a></li>
+              <li><a href="https://github.com/literacy-ai/literacy/blob/main/docs/agents.md" target="_blank" rel="noopener" aria-describedby="new-tab">Connect AI agents</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Open source</h4>
+            <ul>
+              <li><a href="https://github.com/literacy-ai/literacy" target="_blank" rel="noopener" aria-describedby="new-tab">Source code</a></li>
+              <li><a href="https://github.com/literacy-ai/literacy/issues" target="_blank" rel="noopener" aria-describedby="new-tab">Issues and roadmap</a></li>
+              <li><a href="https://github.com/literacy-ai/literacy/blob/main/LICENSE" target="_blank" rel="noopener" aria-describedby="new-tab">MIT license</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="legal">
+          <p>Not affiliated with Notion Labs, Inc. Notion is its trademark.</p>
+          <p>Literacy is open source under the MIT license.</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

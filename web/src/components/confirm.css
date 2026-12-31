@@ -1,0 +1,67 @@
+/* Small confirm dialog: a centered question, a red answer, Cancel. */
+.lit-popover.lit-confirm-backdrop {
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: auto;
+  max-height: none;
+  padding: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--lit-backdrop);
+  z-index: 1500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: none;
+}
+.lit-confirm {
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  width: min(300px, calc(100% - 32px));
+  padding: 24px 24px 20px;
+  background: var(--lit-popover);
+  border-radius: 12px;
+  box-shadow: var(--lit-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--lit-text);
+  animation: lit-pop 90ms ease-out;
+}
+.lit-confirm-message {
+  overflow-wrap: anywhere;
+  margin-bottom: 8px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+.lit-confirm-btn {
+  min-height: 32px;
+  padding: 4px 10px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  border: 1px solid var(--lit-border-strong, var(--lit-border));
+  font-size: 14px;
+  text-align: center;
+  color: var(--lit-text);
+}
+.lit-confirm-btn:enabled:hover {
+  background: var(--lit-hover);
+}
+.lit-confirm-btn:focus-visible {
+  outline: 2px solid var(--lit-accent);
+  outline-offset: 1px;
+}
+.lit-confirm-danger {
+  color: var(--lit-red);
+  border-color: color-mix(in srgb, var(--lit-red) 50%, transparent);
+}
+.lit-confirm-danger:enabled:hover {
+  background: color-mix(in srgb, var(--lit-red) 10%, transparent);
+}
+.lit-confirm-btn:disabled {
+  opacity: 0.5;
+}

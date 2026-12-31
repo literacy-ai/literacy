@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'">
+  <title>Connect to Literacy</title>
+  <link rel="stylesheet" href="connect.css">
+  <script src="connect.js" defer></script>
+</head>
+<body>
+  <main>
+    <img src="logo.svg" width="48" height="48" alt="">
+    <h1>Connect to Literacy</h1>
+    <p>Enter your server address to open your workspace.</p>
+    <section hidden>
+      <button type="button" id="local">Create a local workspace</button>
+      <p id="local-status" aria-live="polite"></p>
+      <button type="button" id="choose-server" hidden>Connect to a server</button>
+      <div class="separator">or connect to a server</div>
+    </section>
+    <form hidden>
+      <label for="url">Server address</label>
+      <input type="text" inputmode="url" spellcheck="false" placeholder="notes.example.com" id="url" required autocomplete="off">
+      <p id="hint" role="status">Use HTTPS, or HTTP on this computer.</p>
+      <div class="actions">
+        <button type="button" id="cancel" hidden>Cancel</button>
+        <button type="submit">Connect</button>
+      </div>
+    </form>
+  </main>
+</body>
+</html>

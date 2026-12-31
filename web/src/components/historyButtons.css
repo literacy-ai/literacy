@@ -1,0 +1,10 @@
+.lit-tab-history {
+  display: flex;
+  flex: none;
+}
+.lit-tab-history .lit-icon-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+  background: transparent;
+}
+.lit-tab-history .lit-icon-btn:focus-visible { box-shadow: var(--lit-focus-ring); }

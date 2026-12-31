@@ -1,0 +1,740 @@
+/* Comments: panel, threads, composer, page discussion, margin bubbles. */
+
+/* ---------- a thread ---------- */
+/* The browser's scroll anchoring follows the focused reply box: a sent reply pushes it down and the
+   page scrolled with it. Comment UI is never the anchor; the page's text is. */
+.lit-margin-threads,
+.lit-threads,
+.bn-thread.lit-thread {
+  overflow-anchor: none;
+}
+.lit-comment-unreadable {
+  color: var(--lit-text-2);
+  font-style: italic;
+  font-size: 13px;
+}
+
+.bn-mantine .bn-thread.lit-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px 14px;
+  color: var(--lit-text);
+  font-size: 14px;
+  outline: none;
+}
+.bn-mantine .bn-thread.lit-thread-floating {
+  width: min(420px, 100vw - 16px);
+  /* Keeps the card off the edges of the screen and the sidebar. */
+  margin-inline: 8px;
+  background: var(--lit-popover);
+  border: 1px solid var(--lit-border);
+  border-radius: 10px;
+  box-shadow: var(--lit-shadow);
+}
+.bn-mantine .bn-thread.lit-thread-inline {
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  box-shadow: none;
+}
+.bn-mantine .lit-thread .bn-thread-comments {
+  gap: 12px;
+}
+.bn-mantine .lit-thread .lit-thread-quote {
+  padding-inline-start: 10px;
+  border-inline-start: 2px solid rgba(255, 203, 0, 0.8);
+  overflow-wrap: anywhere;
+  color: var(--lit-text-2);
+  font-size: 13px;
+  font-style: normal;
+  line-height: 1.4;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+/* The quote, with "Show in page" beside it in the list on a phone. */
+.lit-thread-quote-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bn-mantine .lit-thread .lit-thread-quote-row .lit-thread-quote {
+  flex: 1;
+  min-width: 0;
+}
+.lit-thread-show,
+.lit-thread-next {
+  flex-shrink: 0;
+  padding: 0 4px;
+  border-radius: 4px;
+  color: var(--lit-accent, #2383e2);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.lit-thread-next {
+  font-size: 12px;
+}
+/* "1 of 2 on this text · ⌘⇧C next": several comments on the same words. */
+.lit-thread-place {
+  color: var(--lit-text-3);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.lit-thread.bn-thread-orphaned .lit-thread-quote {
+  border-inline-start-color: var(--lit-border-strong);
+  color: var(--lit-text-3);
+}
+.lit-thread-more {
+  margin: 8px 0 0 32px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: var(--lit-text-3);
+  font-size: 12px;
+}
+.lit-thread-more:hover {
+  background: var(--lit-hover-strong);
+  color: var(--lit-text-2);
+}
+.bn-mantine .lit-thread .lit-thread-resolved {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 32px;
+  color: var(--lit-text-3);
+  font-size: 12px;
+  font-style: normal;
+}
+
+/* ---------- a comment ---------- */
+.bn-mantine .lit-comment.bn-thread-comment {
+  display: block;
+  position: relative;
+}
+.lit-comment-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  margin-bottom: 2px;
+}
+.lit-comment-avatar {
+  flex-shrink: 0;
+}
+.lit-comment-author {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: 14px;
+}
+.lit-comment-time,
+.lit-comment-edited {
+  flex-shrink: 0;
+  color: var(--lit-text-3);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.lit-comment-body {
+  padding-left: 32px;
+  min-width: 0;
+}
+.lit-comment-body .bn-editor {
+  padding: 0;
+  background: transparent;
+  font-size: 14px;
+}
+.lit-comment-body .bn-comment-actions-wrapper:empty {
+  display: none;
+}
+.lit-comment-body .bn-badge-group {
+  margin-top: 6px;
+}
+/* The hover actions: react, resolve or reopen, more. */
+.lit-comment-actions {
+  position: absolute;
+  top: -4px;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 0 2px;
+  border: 1px solid var(--lit-border);
+  border-radius: 6px;
+  background: var(--lit-popover);
+  box-shadow: var(--lit-shadow-sm);
+  opacity: 0;
+  pointer-events: none;
+}
+.lit-comment:hover > .lit-comment-head > .lit-comment-actions,
+.lit-comment-actions:focus-within,
+.lit-comment-actions[data-show="true"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lit-comment-actions {
+    transition: opacity 100ms ease-out;
+  }
+}
+@media (hover: none) {
+  /* Persistent controls need their own space beside the name and timestamp. */
+  .lit-comment-head {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .lit-comment-actions {
+    position: static;
+    margin-left: auto;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+.bn-mantine .lit-comment-actions .bn-action-toolbar {
+  border: none;
+  background: transparent;
+  padding: 0;
+  align-self: center;
+}
+.lit-comment-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 4px;
+  color: var(--lit-text-2);
+}
+.lit-comment-copy:is(:hover, :focus-visible) {
+  background: var(--lit-hover-strong);
+}
+
+/* ---------- the composer ---------- */
+/* The text gets the full width, with the buttons below it. It starts with room for a few lines and grows. */
+.lit-composer {
+  --lit-composer-lines: 2;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 8px;
+  row-gap: 4px;
+}
+.lit-thread-new .lit-composer {
+  --lit-composer-lines: 3;
+}
+.lit-composer > .lit-comment-avatar {
+  margin-top: 2px;
+}
+/* Field and buttons together: laid out by the grid, except in the margin (one ringed line). */
+.lit-composer-box {
+  display: contents;
+}
+.lit-composer-field {
+  min-width: 0;
+}
+/* The page's block highlight reaches past the text, which would add scroll bars here. */
+.lit-composer-field .bn-block::after {
+  content: none !important;
+}
+/* Keep comment placeholders upright. */
+.bn-container .lit-composer-field .bn-editor *::before,
+.bn-container .lit-composer-field .bn-editor *::after {
+  font-style: normal !important;
+  color: var(--lit-text-3);
+}
+.lit-composer-field .bn-editor {
+  padding: 0;
+  background: transparent;
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: calc(var(--lit-composer-lines) * 1.5em);
+  max-height: 40vh;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--lit-border-strong) transparent;
+}
+.lit-composer-buttons {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.lit-composer-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  color: var(--lit-text-3);
+  font-size: 16px;
+  line-height: 1;
+}
+.lit-composer-btn:hover {
+  background: var(--lit-hover-strong);
+  color: var(--lit-text-2);
+}
+.lit-composer-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--lit-accent);
+  color: var(--lit-on-accent);
+}
+.lit-composer-send:hover:not(:disabled) {
+  background: var(--lit-accent-hover);
+}
+.lit-composer-send:disabled {
+  background: var(--lit-hover-strong);
+  color: var(--lit-text-3);
+  cursor: default;
+}
+.bn-mantine .lit-thread .bn-thread-composer {
+  padding-top: 8px;
+  border-top: 1px solid var(--lit-hairline, var(--lit-border));
+}
+
+/* ---------- page-level comments, under the title ---------- */
+.lit-page-discussion {
+  margin: 12px 0 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--lit-border);
+}
+.lit-discussion-heading {
+  margin: 0 0 6px;
+  font: 600 13px/20px var(--lit-font);
+  color: var(--lit-text-2);
+}
+.lit-discussion-prompt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 32px;
+  color: var(--lit-text-3);
+  font-size: 14px;
+}
+.lit-discussion-prompt:is(:hover, :focus-visible) {
+  color: var(--lit-text-2);
+}
+.bn-mantine .lit-page-discussion .bn-thread.lit-thread {
+  padding: 10px 0;
+  border-radius: 0;
+}
+.bn-mantine .lit-page-discussion .bn-thread.lit-thread + .bn-thread.lit-thread {
+  border-top: 1px solid var(--lit-border);
+}
+/* The page is wide enough to keep the buttons beside the text. */
+@media (min-width: 701px) {
+  .lit-page-discussion .lit-composer {
+    --lit-composer-lines: 1;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .lit-page-discussion .lit-composer-buttons {
+    grid-column: 3;
+    align-self: end;
+  }
+}
+.lit-page-discussion-new {
+  padding: 2px 0;
+}
+.lit-page-discussion .lit-thread ~ .lit-page-discussion-new {
+  padding-top: 10px;
+  border-top: 1px solid var(--lit-border);
+}
+
+/* ---------- comment bubbles in the right margin ---------- */
+/* The editor column: page comments, then the text. (The comments panel is fixed to the right.) */
+.lit-editor-wrap.bn-container {
+  position: relative;
+  flex-direction: column;
+  gap: 0;
+}
+.lit-comment-markers {
+  position: absolute;
+  top: 0;
+  right: -56px;
+  width: 0;
+  height: 0;
+  z-index: 3;
+}
+.lit-comment-marker {
+  position: absolute;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  margin-top: 3px;
+  padding: 0 6px;
+  border-radius: 6px;
+  color: var(--lit-text-3);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+.lit-comment-marker:is(:hover, :focus-visible) {
+  background: var(--lit-hover-strong);
+  color: var(--lit-text-2);
+}
+.lit-comment-marker.lit-active {
+  background: var(--lit-accent-bg);
+  color: var(--lit-text);
+}
+@media (max-width: 767.98px), (pointer: coarse) and (max-height: 500px) and (max-width: 960px) {
+  .lit-comment-markers {
+    display: none;
+  }
+}
+
+/* ---------- unread dot on the top bar's comment icon ---------- */
+.lit-icon-btn:has(> .lit-comments-dot) {
+  position: relative;
+}
+.lit-comments-dot {
+  position: absolute;
+  top: 4px;
+  right: 3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lit-red, #eb5757);
+  box-shadow: 0 0 0 2px var(--lit-bg);
+}
+
+/* ---------- the comments panel: the full height of the page, on the right ---------- */
+.lit-threads-head {
+  gap: 6px;
+}
+.lit-threads-title {
+  flex: 1;
+  font-size: 14px;
+}
+.lit-threads-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 6px;
+  color: var(--lit-text-2);
+  font-size: 13px;
+  font-weight: 400;
+}
+.lit-threads-filter:hover,
+.lit-threads-filter.lit-active {
+  background: var(--lit-hover-strong);
+}
+.bn-mantine .lit-threads .lit-threads-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  overflow: visible;
+}
+.bn-mantine .lit-threads .bn-thread.lit-thread {
+  border-bottom: 1px solid var(--lit-border);
+  border-radius: 0;
+}
+.bn-mantine .lit-threads .bn-thread.lit-thread:hover {
+  background: var(--lit-hover);
+}
+.bn-mantine .lit-threads .bn-thread.lit-thread.selected {
+  background: var(--lit-accent-bg);
+  border: none;
+  border-bottom: 1px solid var(--lit-border);
+}
+.lit-threads-empty {
+  padding: 32px 20px;
+  text-align: center;
+  color: var(--lit-text-2);
+  font-size: 13px;
+  line-height: 1.5;
+}
+@media not ((max-width: 767.98px) or ((pointer: coarse) and (max-height: 500px) and (max-width: 960px))) {
+  .lit-threads {
+    position: fixed;
+    top: var(--lit-threads-top, 44px);
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    width: 360px;
+    max-height: none;
+    align-self: auto;
+    overflow-y: auto;
+    background: var(--lit-bg);
+    border-left: 1px solid var(--lit-border);
+  }
+  .lit-threads-head {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    height: 44px;
+    padding: 0 8px 0 14px;
+    background: var(--lit-bg);
+    border-bottom: 1px solid var(--lit-border);
+  }
+  /* Size the two columns from the space left after the navigation sidebar. */
+  .lit-page:has(.lit-threads) {
+    container: discussions / inline-size;
+  }
+  .lit-page > .lit-scroller:has(.lit-threads) {
+    --discussion-width: 360px;
+    margin-right: var(--discussion-width);
+  }
+  .lit-scroller .lit-threads {
+    width: var(--discussion-width, 360px);
+  }
+  .lit-scroller:has(.lit-threads) > .lit-page-body {
+    padding-inline: clamp(48px, 12%, 96px);
+  }
+  @container discussions (max-width: 800px) {
+    .lit-page > .lit-scroller:has(.lit-threads) {
+      --discussion-width: 300px;
+    }
+  }
+  @container discussions (max-width: 620px) {
+    .lit-page > .lit-scroller:has(.lit-threads) {
+      --discussion-width: 100cqw;
+      margin-right: 0;
+    }
+  }
+}
+
+/* ---------- threads in the right margin (wide pages) ---------- */
+/* Comment card sizes and colors. */
+/* The page makes room for the column on its right. The text stays where it was (centered) while the
+   space beside it fits the column, and only then moves left, just as far as needed, down to its usual
+   96px from the left edge. Padding percentages are of the scroller's width. */
+.lit-page-body:has(.lit-margin-threads.lit-on) {
+  --lit-margin-col: 356px; /* MARGIN_GAP + card, as in Comments.tsx */
+  --lit-margin-right: calc(96px + var(--lit-margin-col));
+  max-width: none;
+  padding-right: max(var(--lit-margin-right), (100% - var(--lit-content)) / 2);
+  padding-left: max(96px, min((100% - var(--lit-content)) / 2, 100% - var(--lit-content) - var(--lit-margin-right)));
+}
+.lit-full-width .lit-page-body:has(.lit-margin-threads.lit-on) {
+  padding-left: 96px;
+  padding-right: var(--lit-margin-right);
+}
+.lit-margin-threads {
+  position: absolute;
+  top: 0;
+  left: calc(100% + 48px);
+  width: 308px;
+  height: 0;
+  z-index: 3;
+}
+.lit-margin-threads,
+.lit-margin-composer {
+  --lit-card-hover: #f9f9f8;
+}
+:root[data-theme="dark"] :is(.lit-margin-threads, .lit-margin-composer) {
+  --lit-card-hover: #202020;
+}
+.lit-margin-card {
+  position: absolute;
+  left: 0;
+  width: 100%;
+}
+/* Selected, a card stands out of the column (POP in Comments.tsx). Hovered, it only changes color: a card
+   that leaned out on hover slid its action buttons from under the pointer as it was reaching for them. */
+.lit-margin-card.lit-active {
+  transform: translateX(-20px);
+}
+/* Pushed above the top of the page to make way for the selected card (placeCards): hidden until deselected. */
+.lit-margin-card.lit-pushed-out {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lit-margin-card {
+    transition: top 160ms ease-out, transform 200ms ease, opacity 160ms ease-out;
+  }
+  .bn-mantine .bn-thread.lit-thread.lit-thread-margin {
+    transition: background-color 200ms ease;
+  }
+}
+.bn-mantine .bn-thread.lit-thread.lit-thread-margin,
+.bn-mantine .bn-thread.lit-thread.lit-margin-composer {
+  width: 308px;
+  margin: 0;
+  gap: 0;
+  padding: 4px 0;
+  background: var(--lit-bg);
+  border: 1px solid var(--lit-border);
+  border-radius: 10px;
+  box-shadow: none;
+  cursor: pointer;
+}
+.bn-mantine .bn-thread.lit-thread.lit-thread-margin:hover {
+  background: var(--lit-card-hover);
+}
+/* The selected thread (and a new comment) stands out: raised, its reply box open. */
+.bn-mantine .bn-thread.lit-thread.lit-thread-margin.selected,
+.bn-mantine .bn-thread.lit-thread.lit-margin-composer {
+  background: var(--lit-popover);
+  border-color: transparent;
+  box-shadow: var(--lit-shadow-sm);
+  cursor: auto;
+}
+.lit-thread-margin .lit-thread-place {
+  padding: 8px 12px 0;
+}
+.bn-mantine .lit-thread-margin .bn-thread-comments {
+  gap: 0;
+}
+/* A comment: avatar, name and time on one line, the text under the name. */
+.bn-mantine .lit-thread-margin .lit-comment.bn-thread-comment {
+  padding: 8px 12px;
+  line-height: 21px;
+}
+.lit-thread-margin .lit-comment-head {
+  gap: 6px;
+  margin-bottom: 0;
+}
+.lit-thread-margin .lit-comment-head > .lit-comment-avatar {
+  margin-right: 2px;
+}
+.lit-thread-margin .lit-comment-author {
+  font-weight: 500;
+}
+.lit-thread-margin .lit-comment-time,
+.lit-thread-margin .lit-comment-edited {
+  line-height: 16px;
+}
+.lit-thread-margin .lit-comment-body {
+  padding-top: 4px;
+}
+/* Comment text and the reply box: 20px lines, without the page's block padding. */
+:is(.lit-thread-margin, .lit-margin-composer) :is(.lit-comment-body, .lit-composer-field) .bn-block-content {
+  padding-block: 0;
+}
+:is(.lit-thread-margin, .lit-margin-composer) :is(.lit-comment-body, .lit-composer-field) :is(.bn-editor, .bn-inline-content) {
+  line-height: 20px;
+}
+/* A line from each avatar down to the next one joins the comments of a thread. */
+.bn-mantine .lit-thread-margin .bn-thread-comments > div {
+  position: relative;
+}
+.bn-mantine .lit-thread-margin .bn-thread-comments > div:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 38px;
+  bottom: -2px;
+  left: 23px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--lit-hairline);
+}
+/* "Show 2 replies": under the first comment while the card is at rest. */
+.lit-thread-margin .lit-thread-more {
+  display: flex;
+  align-items: center;
+  width: calc(100% - 50px);
+  height: 28px;
+  margin: 0 12px 0 38px;
+  padding: 0 6px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+/* The hover actions sit on the comment's first line, at its right edge. */
+.lit-thread-margin .lit-comment-actions {
+  top: 4px;
+  right: 12px;
+  padding: 2px;
+  border: none;
+  background: var(--lit-card-hover);
+  box-shadow: var(--lit-shadow-sm);
+}
+:root:not([data-theme="dark"]) .lit-thread-margin .lit-comment-actions {
+  background: var(--lit-popover);
+}
+.lit-thread-margin .lit-comment-copy,
+.bn-mantine .lit-thread-margin .lit-comment-actions .bn-action-toolbar button {
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 4px;
+}
+/* The reply box: your avatar, then one line with the buttons inside it, ringed while typing. */
+.bn-mantine .lit-thread-margin .bn-thread-composer {
+  padding: 8px 12px 6px;
+  border-top: none;
+}
+:is(.lit-thread-margin, .lit-margin-composer) .lit-composer {
+  --lit-composer-lines: 1;
+  display: flex;
+  column-gap: 0;
+  align-items: flex-start;
+}
+:is(.lit-thread-margin, .lit-margin-composer) .lit-composer > .lit-comment-avatar {
+  margin: 0 8px 0 0;
+}
+:is(.lit-thread-margin, .lit-margin-composer) .lit-composer-box {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 4px 6px;
+  padding: 3.5px 4px 3px;
+  margin: -3.5px -4px 0;
+  border-radius: 6px;
+}
+.lit-thread-margin .lit-composer-box:focus-within {
+  box-shadow: var(--lit-accent) 0 0 0 1px inset, var(--lit-accent) 0 0 0 1px;
+}
+:is(.lit-thread-margin, .lit-margin-composer) .lit-composer-field {
+  flex: 1;
+  min-height: 24px;
+  padding-top: 2px;
+}
+:is(.lit-thread-margin, .lit-margin-composer) .lit-composer-field .bn-editor {
+  line-height: 20px;
+  min-height: 20px;
+}
+:is(.lit-thread-margin, .lit-margin-composer) .lit-composer-buttons {
+  flex-shrink: 0;
+  gap: 6px;
+}
+:is(.lit-thread-margin, .lit-margin-composer) .lit-composer-btn {
+  width: 24px;
+  height: 24px;
+  color: var(--lit-text-2);
+}
+/* Send: a small round button, faint until there is something to send. */
+:is(.lit-thread-margin, .lit-margin-composer) .lit-composer-send {
+  width: 18px;
+  height: 18px;
+  margin: 3px;
+}
+:is(.lit-thread-margin, .lit-margin-composer) .lit-composer-send:disabled {
+  background: var(--lit-text-2);
+  color: var(--lit-popover);
+  opacity: 0.4;
+}
+:is(.lit-thread-margin, .lit-margin-composer) .lit-composer-send svg {
+  width: 12px;
+  height: 12px;
+}
+/* A new comment: one line, without your avatar. */
+.bn-mantine .bn-thread.lit-thread.lit-margin-composer {
+  padding: 8px 8px 4px 12px;
+}
+.lit-margin-composer .lit-composer > .lit-comment-avatar {
+  display: none;
+}

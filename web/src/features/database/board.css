@@ -1,0 +1,358 @@
+/* Board, list and gallery additions: group headings, hidden groups, card options, list handles. */
+
+/* Columns without color ("Color columns" off). */
+.lit-db-col.lit-db-col-plain {
+  background: none;
+}
+
+/* Use the group's solid swatch for the card and its edge. Explicit row colors win. */
+.lit-db-col:not(.lit-db-col-plain) .lit-db-card:not(.lit-cc) {
+  --db-card: color-mix(in srgb, var(--c-dot) 11%, var(--lit-bg));
+  --db-card-hover: color-mix(in srgb, var(--db-card) 94%, var(--lit-text));
+  --db-card-shadow: 0 0 0 1px color-mix(in srgb, var(--c-dot) 22%, var(--lit-bg));
+}
+:root[data-theme="dark"] .lit-db-col:not(.lit-db-col-plain) .lit-db-card:not(.lit-cc) {
+  --db-card: var(--board-card, color-mix(in srgb, var(--c-dot) 17%, #1d1d1d));
+  --db-card-hover: color-mix(in srgb, var(--db-card) 96%, var(--lit-text));
+  --db-card-shadow: 0 2px 4px rgba(25, 25, 25, 0.08), 0 0 0 1px var(--board-ring, var(--c-ring));
+}
+.lit-db-col:is(.lit-c-default, .lit-c-gray) {
+  --board-card: #2c2c2b;
+  --board-ring: var(--lit-border);
+}
+.lit-db-col.lit-c-purple {
+  --board-card: #36293f;
+  --board-ring: rgba(201, 122, 255, 0.165);
+}
+.lit-db-col.lit-c-blue {
+  --board-card: #213041;
+  --board-ring: rgba(71, 157, 255, 0.173);
+}
+.lit-db-col.lit-c-green {
+  --board-card: #24342b;
+  --board-ring: rgba(119, 255, 179, 0.118);
+}
+.lit-db-col-body > .lit-db-col-new {
+  box-shadow: 0 0 0 1px var(--c-ring, transparent);
+  border-radius: 10px;
+  padding-inline: 10px;
+}
+
+/* Card sizes: column width on boards, the grid's column width in galleries. */
+.lit-db-board.lit-size-small .lit-db-col:not(.lit-db-col-hidden) {
+  width: 220px;
+}
+.lit-db-board.lit-size-large .lit-db-col:not(.lit-db-col-hidden) {
+  width: 340px;
+}
+.lit-db-gallery.lit-size-small {
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+}
+.lit-db-gallery.lit-size-large {
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+}
+.lit-db-gallery.lit-size-small .lit-db-gcard-preview {
+  height: 120px;
+}
+.lit-db-gallery.lit-size-large .lit-db-gcard-preview {
+  height: 200px;
+}
+
+/* "Wrap all properties" off: one line per property value. */
+.lit-nowrap .lit-db-card-prop {
+  overflow: hidden;
+  white-space: nowrap;
+}
+.lit-nowrap .lit-db-card-prop .lit-db-tags {
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+.lit-nowrap .lit-db-card-prop .lit-db-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Card preview on board cards (cover). */
+.lit-db-card-preview {
+  height: 120px;
+  margin: -8px -10px 8px;
+  border-radius: 10px 10px 0 0;
+  border-bottom: 1px solid var(--db-line);
+}
+.lit-db-card-preview.lit-fit,
+.lit-db-gcard-preview.lit-fit {
+  background-size: contain !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+}
+
+/* Group headings. */
+.lit-db-col-head {
+  min-width: 0;
+}
+.lit-db-group-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.lit-db-group-label.lit-db-group-none {
+  color: var(--lit-text-2);
+}
+.lit-db-col-head .lit-db-col-count {
+  padding: 0 4px;
+  border-radius: 4px;
+  height: 22px;
+  white-space: nowrap;
+}
+.lit-db-col-head .lit-db-col-count:hover {
+  background: var(--lit-hover);
+}
+.lit-db-col-tools {
+  display: inline-flex;
+  margin-left: auto;
+  opacity: 0;
+}
+.lit-db-col-head:hover .lit-db-col-tools,
+.lit-db-col-tools:focus-within {
+  opacity: 1;
+}
+.lit-db-col-tools .lit-db-col-add {
+  margin-left: 0;
+  opacity: 1;
+}
+
+/* Hidden groups column. */
+.lit-db-col.lit-db-col-hidden {
+  width: 220px;
+  background: none;
+}
+.lit-db-col-hidden-title {
+  color: var(--lit-text-2);
+  font-size: 14px;
+  font-weight: 500;
+}
+.lit-db-hidden-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.lit-db-hidden-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 6px;
+  border-radius: 6px;
+  text-align: left;
+}
+.lit-db-hidden-group:hover {
+  background: var(--lit-hover);
+}
+.lit-db-hidden-group .lit-db-col-count {
+  margin-left: auto;
+}
+
+/* Confirm dialog. */
+.lit-db-confirm {
+  padding: 16px;
+}
+.lit-db-confirm-text {
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 14px;
+  text-align: center;
+}
+.lit-db-confirm-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* List: the drag handle on hover, and drop lines. */
+.lit-db-listrow {
+  position: relative;
+}
+.lit-db-list-handle {
+  position: absolute;
+  left: -22px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 24px;
+  border-radius: 4px;
+  color: var(--lit-text-3);
+  cursor: grab;
+  opacity: 0;
+}
+.lit-db-listrow:hover .lit-db-list-handle {
+  opacity: 1;
+}
+.lit-db-list-handle:hover {
+  background: var(--lit-hover);
+}
+.lit-db-listrow.lit-dragging,
+.lit-db-gcard.lit-dragging {
+  opacity: 0.4;
+}
+.lit-db-listrow.lit-drop-before {
+  box-shadow: inset 0 3px 0 -1px color-mix(in srgb, var(--lit-accent) 60%, transparent);
+}
+.lit-db-listrow.lit-drop-after {
+  box-shadow: inset 0 -3px 0 -1px color-mix(in srgb, var(--lit-accent) 60%, transparent);
+}
+.lit-db-gcard.lit-drop-before {
+  box-shadow: -4px 0 0 -1px color-mix(in srgb, var(--lit-accent) 60%, transparent), var(--db-card-shadow);
+}
+.lit-db-gcard.lit-drop-after {
+  box-shadow: 4px 0 0 -1px color-mix(in srgb, var(--lit-accent) 60%, transparent), var(--db-card-shadow);
+}
+
+/* Group panel. */
+.lit-db-groupset-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 6px;
+}
+.lit-db-groupset-row:hover {
+  background: var(--lit-hover);
+}
+.lit-db-groupset-row .lit-db-group-label {
+  flex: 1;
+}
+/* Manual order: drag handles like Property visibility. */
+.lit-db-groupset-row.lit-db-groupset-sortable {
+  position: relative;
+  gap: 6px;
+  padding-inline-start: 2px;
+}
+.lit-db-groupset-row .lit-db-vis-handle {
+  flex: none;
+  opacity: 1;
+  color: var(--lit-text-2);
+}
+.lit-db-groupset-row > .lit-db-mini-btn {
+  flex: none;
+  margin-inline-start: auto;
+}
+.lit-db-groupset-handle-space {
+  flex: none;
+  width: 18px;
+}
+.lit-db-groupset-row.lit-dragging {
+  opacity: 0.4;
+}
+.lit-db-groupset-row.lit-drop-before::before,
+.lit-db-groupset-row.lit-drop-after::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  height: 2px;
+  background: var(--lit-accent);
+  border-radius: 1px;
+}
+.lit-db-groupset-row.lit-drop-before::before {
+  top: -1px;
+}
+.lit-db-groupset-row.lit-drop-after::after {
+  bottom: -1px;
+}
+.lit-db-groupset-head {
+  display: flex;
+  align-items: center;
+}
+.lit-db-groupset-head .lit-db-link-btn {
+  margin-left: auto;
+  margin-right: 8px;
+  font-size: 12px;
+  color: var(--c-accent, var(--lit-accent));
+}
+
+/* Give mouse users a scrollbar even when the OS hides native scrollbars. */
+.lit-board-controls:not([hidden]) {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 min(7%, 64px);
+  background: var(--lit-bg);
+}
+.lit-board-controls input {
+  appearance: none;
+  width: 100%;
+  margin: 0;
+  height: 20px;
+  background: linear-gradient(var(--lit-hover), var(--lit-hover)) center / 100% 8px no-repeat;
+  cursor: pointer;
+  --handle: var(--lit-border-heavy);
+}
+.lit-board-controls input:is(:hover, :focus-visible, :active) {
+  --handle: var(--lit-text-3);
+}
+.lit-board-controls input::-webkit-slider-thumb {
+  appearance: none;
+  width: max(32px, var(--thumb));
+  height: 8px;
+  border-radius: 8px;
+  background: var(--handle);
+}
+.lit-board-controls input::-moz-range-thumb {
+  width: max(32px, var(--thumb));
+  height: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--handle);
+}
+.lit-board-controls button {
+  position: absolute;
+  bottom: 66px; /* Clear the floating Help button. */
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  background: var(--lit-popover);
+  color: var(--lit-text-2);
+  border-radius: 50%;
+  box-shadow: var(--lit-shadow-sm);
+  opacity: 0;
+  pointer-events: none;
+}
+.lit-board-left { left: 18px; }
+.lit-board-left svg { transform: rotate(180deg); }
+.lit-board-right { right: 18px; }
+.lit-board-controls button:disabled { display: none; }
+.lit-board-frame[data-edge="left"] .lit-board-left,
+.lit-board-frame[data-edge="right"] .lit-board-right,
+.lit-board-controls button:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.lit-board-controls button:hover {
+  color: var(--lit-text);
+  box-shadow: var(--lit-shadow);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lit-board-controls button, .lit-db-col-tools { transition: opacity 100ms ease-in-out; }
+  .lit-db-card { transition: background 100ms ease-out; }
+  .lit-db-card-more { transition: opacity 200ms; }
+}
+@media (hover: none) and (pointer: coarse) {
+  .lit-board-controls:not([hidden]) { display: none; }
+  .lit-db-board-scroll { scrollbar-width: auto; }
+}

@@ -1,0 +1,88 @@
+/* The original image remains the click target inside the native resizable block. */
+.lit-cropped-image {
+  flex: auto;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 4px;
+  position: relative;
+}
+.lit-cropped-image > img.bn-visual-media {
+  position: absolute;
+  max-width: none;
+  height: auto;
+  border-radius: 0;
+}
+
+.lit-crop-layer {
+  padding: 0;
+  border: none;
+  color: var(--lit-text);
+  background: transparent;
+  overflow: visible;
+  max-width: none;
+}
+.lit-crop-layer::backdrop { background: var(--lit-backdrop); }
+.lit-modal.lit-crop-dialog {
+  align-items: center;
+  width: min(755px, 100vw - 32px);
+  max-height: 95dvh;
+  padding: 16px;
+  gap: 16px;
+}
+.lit-crop-dialog header { align-self: flex-start; }
+.lit-crop-dialog header div { color: var(--lit-text-2); font-size: 13px; margin-top: 4px; }
+.lit-crop-canvas {
+  position: relative;
+  user-select: none;
+  touch-action: none;
+}
+.lit-crop-canvas img {
+  display: block;
+  width: min(690px, 100vw - 88px, (90dvh - 160px) * var(--image-ratio, 1));
+  pointer-events: none;
+}
+.lit-crop-shade {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.lit-crop-bounds { position: absolute; }
+.lit-crop-shade div {
+  position: absolute;
+  box-shadow: 0 0 0 100vmax rgb(0 0 0 / 58%), inset 0 0 0 2px white;
+}
+.lit-crop-bounds button {
+  position: absolute;
+  padding: 0;
+  inset: 0;
+  cursor: move;
+  background: transparent;
+}
+.lit-crop-bounds button:focus-visible { outline: 3px solid var(--lit-accent); outline-offset: -3px; }
+.lit-crop-bounds button:not([data-handle="move"]) {
+  inset: auto;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 22px;
+  height: 22px;
+  cursor: ns-resize;
+}
+.lit-crop-bounds button:not([data-handle="move"])::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 3px;
+  background: white;
+  box-shadow: 0 0 2px 1px rgb(0 0 0 / 50%);
+}
+.lit-crop-bounds button[data-handle~="top"] { top: 0; }
+.lit-crop-bounds button[data-handle~="bottom"] { top: 100%; }
+.lit-crop-bounds button[data-handle~="left"] { left: 0; cursor: ew-resize; }
+.lit-crop-bounds button[data-handle~="right"] { left: 100%; cursor: ew-resize; }
+.lit-crop-bounds button[data-handle="top left"],
+.lit-crop-bounds button[data-handle="bottom right"] { cursor: nwse-resize; }
+.lit-crop-bounds button[data-handle="bottom left"],
+.lit-crop-bounds button[data-handle="top right"] { cursor: nesw-resize; }
+.lit-crop-actions { display: flex; width: 100%; gap: 8px; }
+.lit-crop-actions button:first-child { margin-inline-end: auto; }

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+  <title>Literacy</title>
+  <style>
+    :root { color-scheme: light dark; font: 16px -apple-system, BlinkMacSystemFont, Roboto, sans-serif; color:#282825; background:#fff; --muted:#6b6a67; --line:#dbdbd9; --accent:#1769c2; }
+    @media (prefers-color-scheme:dark) {
+      :root { background:#191919; color:#eee; --muted:#aaa; --line:#444; --accent:#216ac4; }
+      img { filter:invert(1) }
+    }
+    * { box-sizing:border-box }
+    body { margin:0; padding:calc(env(safe-area-inset-top) + 12px) 28px calc(env(safe-area-inset-bottom) + 12px);
+      height:var(--visible-height,100dvh); container-type:size; display:flex }
+    main { width:min(100%,360px); margin:auto; text-align:center; min-width:0 }
+    h1 { font-size:26px; letter-spacing:-.8px; margin:14px 0 8px }
+    p { line-height:1.5; font-size:15px; margin:0 0 26px; color:var(--muted); overflow-wrap:anywhere }
+    label { display:block; font-size:14px; font-weight:500; text-align:left; margin-bottom:8px }
+    input,button { width:100%; min-height:46px; padding:10px 12px; border-radius:10px; font:inherit; color:inherit; background:none; border:1px solid var(--line) }
+    button { margin-top:12px; font-weight:600; background:var(--accent); color:white; border:0 }
+    button:active { opacity:.8 }
+    input:focus { outline:2px solid var(--accent) }
+    [role=alert] { font-size:14px; color:#d24a3b; margin:10px 0 0 }
+    [role=alert]:empty { margin:0 }
+    @container (max-height: 360px) {
+      img { display:none }
+      h1 { margin:0 0 4px; font-size:22px }
+      #message { margin-bottom:14px }
+    }
+    @container (max-height: 260px) {
+      main:has(form:not([hidden])) :is(h1,#message) { display:none }
+    }
+    @container (max-height: 190px) and (min-width: 420px) {
+      main { width:min(100%,480px) }
+      form:not([hidden]) { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:8px }
+      label, [role=alert] { grid-column:1 / -1 }
+      button { margin:0 }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="logo.svg" alt="" width="56" height="56">
+    <h1>Literacy</h1>
+    <p id="message" role="status">Opening your workspace…</p>
+    <form hidden>
+      <label for="server">Server address</label>
+      <input id="server" type="text" inputmode="url" enterkeyhint="go" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="https://notes.example.com" required>
+      <button>Connect</button>
+      <p id="error" role="alert"></p>
+    </form>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,361 @@
+/* Filters and sorts: the styled dropdown, the filter editor and the sort rows. */
+
+.lit-dd {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  border-radius: 4px;
+  font-size: 13px;
+  line-height: 1.2;
+  color: var(--lit-text-2);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.lit-dd-plain {
+  height: 22px;
+  padding: 0 4px;
+}
+.lit-dd-plain:hover,
+.lit-dd-plain.lit-open {
+  background: var(--lit-hover);
+}
+.lit-dd-box {
+  height: 28px;
+  padding: 0 8px;
+  font-size: 14px;
+  color: var(--lit-text);
+  border: 1px solid var(--lit-border-strong);
+  background: var(--lit-input-bg);
+}
+.lit-dd-box:hover,
+.lit-dd-box.lit-open {
+  background: var(--lit-hover);
+}
+.lit-dd-box > svg:last-child {
+  margin-inline-start: auto;
+  color: var(--lit-text-3);
+}
+.lit-dd-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lit-dd-icon {
+  display: inline-flex;
+  color: var(--lit-text-2);
+}
+
+/* filter editor */
+.lit-db-filter-head .lit-db-filter-actions {
+  margin-inline-start: auto;
+}
+.lit-db-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-block: 2px 6px;
+  padding-inline: 12px 8px;
+}
+.lit-db-filter-row .lit-dd-box {
+  flex: 1;
+}
+.lit-db-filter-dates .lit-db-filter-row .lit-dd-box {
+  flex: 0 0 auto;
+  min-width: 120px;
+}
+.lit-db-filter-date {
+  flex: 1;
+  height: 28px;
+  font-size: 14px;
+  min-width: 0;
+}
+.lit-db-filter-rel .lit-dd-box {
+  flex: 1;
+}
+.lit-db-filter-num {
+  width: 56px;
+  height: 28px;
+  font-size: 14px;
+}
+.lit-db-filter-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  border-radius: 3px;
+  border: 1.5px solid var(--lit-text-3);
+  color: var(--lit-on-accent);
+}
+.lit-db-filter-check.lit-on {
+  background: var(--lit-accent);
+  border-color: var(--lit-accent);
+}
+.lit-db-pickrow.lit-db-filter-option {
+  width: calc(100% - 8px);
+  gap: 8px;
+  min-height: 28px;
+  padding-inline: 8px;
+  line-height: 1.2;
+  text-align: start;
+}
+.lit-db-filter-option.lit-group-member {
+  padding-inline-start: 16px;
+}
+.lit-db-filter-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--lit-text-2);
+}
+.lit-db-filter-group > span {
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-size: 8px;
+}
+.lit-group-todo > span {
+  border-style: dotted;
+}
+.lit-group-in_progress {
+  color: var(--lit-accent-text);
+}
+.lit-group-complete {
+  color: light-dark(#227b57, #43b581);
+}
+
+/* sort rows */
+.lit-db-sort-menu:not(.lit-sheet) {
+  padding-top: 0;
+}
+.lit-db-sortlist {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-block-start: 8px;
+  padding-inline-start: 4px;
+}
+.lit-db-sort-menu .lit-menu-item,
+.lit-db-sort-menu .lit-menu-icon {
+  color: var(--lit-text-2);
+}
+.lit-db-sort-menu .lit-menu-item:hover {
+  color: var(--lit-text);
+}
+.lit-db-sort-menu .lit-db-sortrow {
+  position: relative;
+  padding: 0 8px;
+  gap: 8px;
+  line-height: 1.2;
+}
+.lit-db-sortrow .lit-dd-box {
+  height: 32px;
+  gap: 8px;
+  border-radius: 6px;
+  border-color: var(--lit-border);
+  font-weight: 500;
+  flex: 1 1 auto;
+  padding-inline: 8px;
+}
+.lit-db-sortrow .lit-dd-box:not(:hover, .lit-open) {
+  background: var(--lit-bg);
+}
+.lit-db-sortrow .lit-dd-box.lit-db-sort-dir {
+  flex: 0 0 auto;
+  min-width: 106px;
+}
+.lit-db-sortrow .lit-dd-box > svg {
+  flex-shrink: 0;
+  width: 9px;
+  height: 14px;
+}
+/* The shared chevron only fills half of its square viewBox. */
+.lit-db-sortrow .lit-dd-box > svg path {
+  transform-origin: center;
+  transform: scale(1.8);
+}
+.lit-db-sortrow .lit-dd-icon {
+  flex-shrink: 0;
+  margin-inline-end: -2px;
+}
+.lit-db-sort-prop .lit-dd-value {
+  line-height: 1.4;
+}
+.lit-db-sortrow .lit-dd-icon > svg,
+.lit-db-sortrow .lit-db-mini-btn > svg,
+.lit-db-sort-handle > svg {
+  width: 16px;
+  height: 16px;
+}
+.lit-db-sortrow .lit-db-mini-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  color: var(--lit-text-2);
+}
+.lit-sheet .lit-db-sortlist {
+  gap: 6px;
+  padding: 0;
+}
+@media (max-width: 360px) {
+  .lit-db-sort-menu .lit-db-sortrow {
+    gap: 4px;
+    padding-inline: 4px;
+  }
+}
+.lit-db-sort-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 20px;
+  height: 24px;
+  border-radius: 4px;
+  color: var(--lit-text-2);
+  cursor: grab;
+  touch-action: none;
+}
+.lit-db-sort-handle:hover {
+  background: var(--lit-hover);
+}
+.lit-sorting,
+.lit-sorting * {
+  cursor: grabbing !important;
+}
+.lit-db-sortrow.lit-dragging {
+  opacity: 0.5;
+}
+.lit-db-sortrow.lit-drop-before::before,
+.lit-db-sortrow.lit-drop-after::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  height: 2px;
+  background: var(--lit-accent);
+  opacity: 0.6;
+}
+.lit-db-sortrow.lit-drop-before::before {
+  top: -2px;
+}
+.lit-db-sortrow.lit-drop-after::after {
+  bottom: 0;
+}
+
+/* advanced filter: rule rows joined by Where / And / Or, nested groups */
+.lit-db-adv {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 8px 4px;
+  max-height: 60vh;
+  overflow: auto;
+}
+.lit-db-adv-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.lit-db-adv-conj {
+  flex: 0 0 64px;
+  display: flex;
+  align-items: center;
+  height: 28px;
+  padding-inline-start: 4px;
+  font-size: 14px;
+  color: var(--lit-text-2);
+}
+.lit-db-adv-conj .lit-dd-box {
+  width: 64px;
+  margin-inline-start: -4px;
+}
+.lit-db-adv-rule {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.lit-db-adv-rule .lit-db-adv-prop {
+  flex: 0 0 150px;
+}
+.lit-db-adv-rule .lit-db-adv-op {
+  flex: 0 0 150px;
+}
+.lit-db-adv-value {
+  flex: 1;
+  min-width: 0;
+}
+.lit-db-adv-value .lit-db-menu-input {
+  padding: 0;
+}
+.lit-db-adv-placeholder {
+  color: var(--lit-text-3);
+}
+.lit-db-adv-more {
+  margin-top: 3px;
+}
+.lit-db-adv-group {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+.lit-db-adv-group-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--lit-border);
+  border-radius: 6px;
+  background: var(--lit-hover);
+}
+.lit-db-adv-group-body .lit-db-adv-rule .lit-db-adv-prop,
+.lit-db-adv-group-body .lit-db-adv-rule .lit-db-adv-op {
+  flex-basis: 120px;
+}
+.lit-db-adv-empty {
+  padding: 4px;
+  font-size: 14px;
+  color: var(--lit-text-3);
+}
+.lit-db-adv-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1.2;
+  color: var(--lit-text-2);
+  cursor: pointer;
+}
+.lit-db-adv-add:hover {
+  background: var(--lit-hover);
+}
+.lit-sheet .lit-db-filter-option,
+.lit-sheet .lit-db-adv-add {
+  min-height: 42px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lit-dd,
+  .lit-db-filter-option,
+  .lit-db-sort-handle,
+  .lit-db-adv-add {
+    transition: background 20ms ease-in;
+  }
+  .lit-db-sortrow .lit-db-mini-btn {
+    transition: background 100ms ease-in-out;
+  }
+}

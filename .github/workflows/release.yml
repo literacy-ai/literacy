@@ -1,0 +1,173 @@
+name: Release Literacy
+on:
+  workflow_call:
+    inputs:
+      version:
+        required: true
+        type: string
+      bump:
+        required: true
+        type: string
+      dry_run:
+        type: boolean
+        default: true
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Server version increment
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+        required: true
+      dry_run:
+        description: Test without pushing to the registry, tagging or publishing
+        type: boolean
+        default: true
+        required: true
+      rehearse:
+        description: Include desktop, mobile and website in a dry run. Keep private builds for one day.
+        type: boolean
+        default: false
+      retry_builds:
+        description: "Rehearsal only. Retry specific builds after a fix, e.g. server,mac,win,linux,mobile,website"
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: literacy-server-${{ inputs.dry_run && github.sha || 'release' }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Select the server version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      previous: ${{ steps.plan.outputs.previous }}
+      platforms: ${{ steps.plan.outputs.platforms }}
+    steps:
+      - if: inputs.rehearse && !inputs.dry_run
+        run: echo "::error::A combined rehearsal requires dry run mode." && exit 1
+      - if: inputs.retry_builds && (!inputs.rehearse || !inputs.dry_run)
+        run: echo "::error::Partial checks are restricted to rehearsals." && exit 1
+      - if: ${{ !inputs.dry_run }}
+        name: Require main and enabled server releases
+        env:
+          SERVER_RELEASES: ${{ vars.SERVER_RELEASES }}
+        run: |
+          test "$GITHUB_REPOSITORY" = literacy-ai/literacy
+          test "$GITHUB_REF" = refs/heads/main
+          test "$SERVER_RELEASES" = enabled
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: plan
+        env:
+          BUMP: ${{ inputs.bump }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          EXPECTED_VERSION: ${{ inputs.version }}
+          RETRY: ${{ inputs.retry_builds }}
+        run: |
+          if [[ -n "$RETRY" ]]; then
+            [[ "$RETRY" =~ ^(server|mac|win|linux|mobile|website)(,(server|mac|win|linux|mobile|website))*$ ]]
+            echo "platforms=$(jq -cn --arg names "$RETRY" '$names | split(",") | unique | map(select(. == "mac" or . == "win" or . == "linux"))')" >> "$GITHUB_OUTPUT"
+            echo "Partial build check only ($RETRY). No full test run." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          version=$(node .github/scripts/release.mjs "$BUMP")
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            test "$version" = "$EXPECTED_VERSION" || { echo "::error::Release plan changed. Recompute before publishing."; exit 1; }
+          fi
+          node .github/scripts/release.mjs "$BUMP" --compose
+          docker compose -f "$RUNNER_TEMP/compose.yaml" config --quiet
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Literacy v$version"
+            echo "Commit $GITHUB_SHA, Linux amd64 and arm64."
+            if [ "$DRY_RUN" = true ]; then
+              echo "Dry run. No images, tags or releases will be published."
+            else
+              echo "Release to ghcr.io/$GITHUB_REPOSITORY:$version and :latest."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  tests:
+    if: github.event_name == 'workflow_dispatch' && !inputs.retry_builds
+    needs: plan
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: ./.github/workflows/ci.yml
+
+  desktop:
+    if: inputs.rehearse && inputs.dry_run && needs.plan.outputs.platforms != '[]'
+    needs: plan
+    uses: ./.github/workflows/desktop-build.yml
+    with:
+      dry_run: true
+      keep_builds: true
+      platforms: ${{ needs.plan.outputs.platforms }}
+
+  mobile:
+    if: inputs.rehearse && inputs.dry_run && (!inputs.retry_builds || contains(inputs.retry_builds, 'mobile'))
+    needs: plan
+    uses: ./.github/workflows/mobile.yml
+    with:
+      keep_builds: true
+
+  website:
+    if: inputs.rehearse && inputs.dry_run && (!inputs.retry_builds || contains(inputs.retry_builds, 'website'))
+    needs: plan
+    uses: ./.github/workflows/website-check.yml
+
+  containers:
+    if: ${{ !inputs.retry_builds || contains(inputs.retry_builds, 'server') }}
+    needs: plan
+    permissions:
+      contents: read
+      packages: read
+    uses: ./.github/workflows/docker.yml
+    with:
+      version: ${{ needs.plan.outputs.version }}
+      previous: ${{ needs.plan.outputs.previous }}
+      export_images: ${{ toJSON(inputs.dry_run) == 'false' || (inputs.rehearse && github.event.repository.private) }}
+
+  publish:
+    needs: [plan, tests, containers]
+    if: >-
+      !cancelled() && needs.plan.result == 'success' && needs.containers.result == 'success' &&
+      (github.event_name == 'push' || needs.tests.result == 'success') &&
+      toJSON(inputs.dry_run) == 'false'
+    name: Publish tested server release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: literacy-${{ needs.plan.outputs.version }}-*
+          path: ${{ runner.temp }}/images
+          merge-multiple: true
+      - name: Publish the tested images, Git tag and release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUMP: ${{ inputs.bump }}
+          VERSION: ${{ needs.plan.outputs.version }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          SERVER_RELEASES: ${{ vars.SERVER_RELEASES }}
+        run: |
+          node .github/scripts/release.mjs "$BUMP" --compose
+          docker compose -f "$RUNNER_TEMP/compose.yaml" config --quiet
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io' EXIT
+          node .github/scripts/release.mjs "$BUMP" --publish

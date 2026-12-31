@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Literacy</string>
+    <string name="title_activity_main">Literacy</string>
+    <string name="package_name">so.literacy.mobile</string>
+    <string name="custom_url_scheme">so.literacy.mobile</string>
+</resources>

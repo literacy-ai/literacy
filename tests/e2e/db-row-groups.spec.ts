@@ -1,0 +1,165 @@
+import type { Page } from "@playwright/test";
+import { test, expect, signIn, uniq, pageErrors } from "./fixtures";
+import { api, makeDb, O, openDb, popover, rowByTitle, rowsOf, saveRules, viewOf } from "./dbHelpers";
+
+const section = (page: Page, label: string) => page.locator(`.lit-db-section[data-group="${label}"]`);
+
+async function groupMenu(page: Page) {
+  await page.locator(".lit-db-tools").getByTitle("View settings").click();
+  await popover(page).getByRole("button", { name: /^Group/ }).click();
+  await expect(popover(page).getByRole("button", { name: /^Group by/ })).toBeVisible();
+  return popover(page);
+}
+
+async function groupBy(page: Page, name: string) {
+  const menu = await groupMenu(page);
+  await menu.getByRole("button", { name: /^Group by/ }).click();
+  await popover(page).getByRole("button", { name, exact: true }).click();
+  await expect(menu.getByRole("button", { name: /^Group by/ })).toContainText(name);
+  return menu;
+}
+
+test("tables save grouping per view, collapse independently and create rows in an empty group", async ({ user: page }) => {
+  const db = await makeDb(page, { rows: 2 });
+  await openDb(page, db);
+  await expect(page.locator(".lit-db-section")).toHaveCount(0);
+  const menu = await groupBy(page, "Status");
+  const todo = section(page, "Not started");
+  const done = section(page, "Done");
+  await expect(done.locator(".lit-db-section-count")).toHaveText("0");
+  const label = todo.locator(".lit-db-section-heading .lit-db-tag-text");
+  await expect(label).toHaveText("Not started");
+  expect(await label.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  await menu.getByRole("button", { name: "Hide empty groups" }).click();
+  await expect(done).toHaveCount(0);
+  // Grouping is personal until saved, like filters and sorts.
+  await expect(page.locator(".lit-db-personal")).toContainText("Filters, sorts and grouping only for you until reload");
+  expect((await viewOf(page, db.id, db.views.table)).groupBy).toBeFalsy();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await saveRules(page);
+  await expect.poll(async () => (await viewOf(page, db.id, db.views.table)).hideEmptyGroups).toBe(true);
+  expect((await viewOf(page, db.id, db.views.table)).groupBy).toBe("status");
+  await page.reload();
+  await expect(page.locator(".lit-db-section")).toHaveCount(2);
+  const heading = todo.locator(".lit-db-section-heading");
+  await heading.press("Enter");
+  await expect(heading).toHaveAttribute("aria-expanded", "false");
+  await expect(heading.locator(".lit-db-section-count")).toHaveText("1");
+  await expect(todo.locator(".lit-db-tr")).toHaveCount(0);
+  await expect(section(page, "In progress")).toContainText("Beta task");
+  await heading.press("Space");
+  await expect(todo).toContainText("Alpha task");
+  await (await groupMenu(page)).getByRole("button", { name: "Hide empty groups" }).click();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await done.locator(".lit-db-newrow").click();
+  await page.keyboard.type("Launch");
+  await page.keyboard.press("Enter");
+  await expect.poll(async () => (await rowByTitle(page, db.id, "Launch"))?.props.status).toBe(O.done.id);
+  await expect(done.locator(".lit-db-section-count")).toHaveText("1");
+  await page.locator(".lit-db-tab", { hasText: "List" }).click();
+  await expect(page.locator(".lit-db-listrow")).toHaveCount(3);
+  await expect(page.locator(".lit-db-section")).toHaveCount(0);
+  await page.locator(".lit-db-tab", { hasText: "Table" }).click();
+  await expect(done).toContainText("Launch");
+  await (await groupMenu(page)).getByRole("button", { name: "Remove grouping" }).click();
+  await expect(page.locator(".lit-db-section")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".lit-popover")).toHaveCount(0);
+  await saveRules(page);
+  await expect.poll(async () => (await viewOf(page, db.id, db.views.table)).groupBy).toBeFalsy();
+  expect((await viewOf(page, db.id, db.views.board)).groupBy).toBe("status");
+});
+
+test("readers can fold groups but cannot create rows or count inaccessible pages", async ({ browser, user: owner }) => {
+  const db = await makeDb(owner);
+  const { schema } = await rowsOf(owner, db.id);
+  await api(owner, "PATCH", `databases/${db.id}`, {
+    views: schema.views.map((v) => ({ ...v, groupBy: "priority", hideEmptyGroups: true })),
+  });
+  for (const [id, level] of [[db.id, "view"], [db.rows[2].id, "none"]]) {
+    const result = await owner.request.put(`/api/pages/${id}/sharing/general`, { data: { level } });
+    expect(result.ok()).toBe(true);
+  }
+  const page = await signIn(browser, uniq("Reader"));
+  try {
+    await openDb(page, db);
+    for (const view of ["Table", "List"]) {
+      if (view === "List") await page.locator(".lit-db-tab", { hasText: view }).click();
+      await expect(page.locator(`.lit-db-body-${view.toLowerCase()} .lit-db-section`)).toHaveCount(2);
+      const high = section(page, "High");
+      await expect(high.locator(".lit-db-section-count")).toHaveText("1");
+      await expect(high).toContainText("Alpha task");
+      await expect(high).not.toContainText("Gamma task");
+      await expect(page.locator(".lit-db-newrow, .lit-db-list-new, [title='Insert below']")).toHaveCount(0);
+      await high.locator(".lit-db-section-heading").click();
+      await expect(high.locator(".lit-db-section-heading")).toHaveAttribute("aria-expanded", "false");
+    }
+    expect(pageErrors(page)).toEqual([]);
+  } finally {
+    await page.context().close();
+  }
+});
+
+test("grouped tables share one horizontal scrollbar, pinned to the window while any group is in view", async ({ user: page }) => {
+  const db = await makeDb(page);
+  // A long first group pushes the last group, and the end of the grouped table, out of view.
+  for (let i = 0; i < 30; i++) await api(page, "POST", "pages", { parentId: db.id, title: `Filler ${i}`, props: { status: O.todo.id } });
+  const setTable = async (extra: Record<string, unknown>) => {
+    const { views } = (await rowsOf(page, db.id)).schema;
+    await api(page, "PATCH", `databases/${db.id}`, { views: views.map((v: any) => (v.id === db.views.table ? { ...v, ...extra } : v)) });
+  };
+  await setTable({ groupBy: "status" });
+  await openDb(page, db);
+  await expect(page.locator(".lit-db-section")).toHaveCount(3);
+  const bars = page.locator(".lit-db-hscroll");
+  const bar = page.locator(".lit-db-sections > .lit-db-hscroll");
+  const tables = page.locator(".lit-db-table-scroll");
+  const scroller = page.locator(".lit-scroller");
+
+  // One bar for all the groups, at the window's bottom edge although the last group is below it.
+  await expect(bars).toHaveCount(1);
+  await expect(bar).toBeVisible();
+  await expect(section(page, "Done")).not.toBeInViewport();
+  const sb = (await scroller.boundingBox())!;
+  const bottomGap = async () => {
+    const bb = (await bar.boundingBox())!;
+    return Math.abs(bb.y + bb.height - (sb.y + sb.height));
+  };
+  expect(await bottomGap()).toBeLessThan(2);
+  // Same scroll range as the tables.
+  const range = (el: HTMLElement) => el.scrollWidth - el.clientWidth;
+  const tw = await tables.first().evaluate(range);
+  expect(tw).toBeGreaterThan(300);
+  expect(Math.abs((await bar.evaluate(range)) - tw)).toBeLessThan(2);
+
+  // The bar scrolls every group's table, and scrolling a table moves the bar.
+  const lefts = () => tables.evaluateAll((els) => els.map((el) => el.scrollLeft));
+  await bar.evaluate((el) => (el.scrollLeft = 300));
+  await expect.poll(lefts).toEqual([300, 300, 300]);
+  await tables.nth(1).evaluate((el) => (el.scrollLeft = 120));
+  await expect.poll(() => bar.evaluate((el) => el.scrollLeft)).toBe(120);
+  await expect.poll(lefts).toEqual([120, 120, 120]);
+  const box = (await bar.boundingBox())!;
+  await page.mouse.move(box.x + 60, box.y + box.height / 2);
+  await page.mouse.wheel(250, 0);
+  await expect.poll(async () => Math.min(...(await lefts()))).toBeGreaterThan(300);
+
+  // Halfway down, still pinned to the window; past the end, it sits under the last group.
+  await scroller.evaluate((el) => (el.scrollTop = 500));
+  await expect.poll(bottomGap).toBeLessThan(2);
+  await scroller.evaluate((el) => (el.scrollTop = el.scrollHeight));
+  await expect.poll(async () => {
+    const [bb, last] = [(await bar.boundingBox())!, (await section(page, "Done").boundingBox())!];
+    return Math.abs(bb.y + bb.height - (last.y + last.height));
+  }).toBeLessThan(2);
+  expect(await bottomGap()).toBeGreaterThan(20);
+
+  // Tables that fit show no bar.
+  const { properties } = (await rowsOf(page, db.id)).schema;
+  await setTable({ groupBy: "status", hidden: properties.map((p) => p.id).filter((id) => !["title", "status"].includes(id)) });
+  await expect(page.locator(".lit-db-th", { hasText: "Priority" })).toHaveCount(0);
+  await expect(bars).toHaveCount(1);
+  await expect(bar).toBeHidden();
+});

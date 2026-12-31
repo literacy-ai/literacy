@@ -1,0 +1,42 @@
+# Self-contained load fixture. No host ports, persistent user data or external target.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: fixture
+      POSTGRES_DB: literacy_bench
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d literacy_bench"]
+      interval: 2s
+      timeout: 5s
+      retries: 40
+  app:
+    build: ../..
+    environment:
+      DATABASE_URL: postgres://postgres:fixture@db:5432/literacy_bench
+      PUBLIC_URL: http://localhost:18370
+      LITERACY_BIND: "127.0.0.1"  # internal test network, no published ports
+      AUTO_JOIN_WORKSPACE: default
+      DATA_DIR: /tmp/literacy-bench
+    depends_on:
+      db: { condition: service_healthy }
+  bench:
+    build:
+      context: ../..
+      target: web
+    volumes:
+      - ../:/app/tests:ro
+    command: ["node", "--import", "tsx", "tests/load/bench.mts"]
+    environment:
+      PAGES: ${PAGES:-1000}
+      ROWS: ${ROWS:-1000}
+      READERS: ${READERS:-10}
+      EDITORS: ${EDITORS:-5}
+      ROUNDS: ${ROUNDS:-10}
+    depends_on:
+      app: { condition: service_healthy }
+networks:
+  default:
+    internal: true

@@ -1,0 +1,41 @@
+name: Website checks
+on:
+  workflow_call:
+    inputs:
+      publish:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - if: inputs.publish
+        name: Require public main and enabled website publishing
+        env:
+          WEBSITE_PUBLISH: ${{ vars.WEBSITE_PUBLISH }}
+          PRIVATE: ${{ github.event.repository.private }}
+        run: |
+          test "$GITHUB_REPOSITORY" = literacy-ai/literacy
+          test "$GITHUB_REF" = refs/heads/main
+          test "$PRIVATE" = false
+          test "$WEBSITE_PUBLISH" = enabled
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps --only-shell chromium
+      - name: Check the staged site in Chromium
+        run: node website/scripts/review.mts --stage "$RUNNER_TEMP/site" ${{ inputs.publish && '--verify-downloads' || '' }}
+      - if: inputs.publish
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: ${{ runner.temp }}/site

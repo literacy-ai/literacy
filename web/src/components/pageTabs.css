@@ -1,0 +1,184 @@
+.lit-tabs-bar {
+  display: flex;
+  align-items: center;
+  flex: none;
+  background: var(--lit-sidebar);
+  padding: 5px 8px;
+  gap: 4px;
+  box-shadow: inset 0 -1px var(--lit-border);
+}
+.lit-page-tabs {
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.lit-page-tab {
+  display: flex;
+  align-items: center;
+  height: 29px;
+  min-width: 110px;
+  width: 200px;
+  color: var(--lit-sidebar-text);
+  border-radius: 6px;
+  padding-right: 5px;
+}
+.lit-page-tab[data-drop="before"] { box-shadow: inset 2px 0 var(--lit-accent); }
+.lit-page-tab[data-drop="after"] { box-shadow: inset -2px 0 var(--lit-accent); }
+.lit-page-tab:hover { background: var(--lit-hover); }
+.lit-page-tab.lit-selected {
+  background: var(--lit-hover-strong);
+  color: var(--lit-text);
+}
+.lit-page-tab:has([data-in-range]) {
+  background: var(--lit-accent-bg);
+  color: var(--lit-text);
+}
+.lit-page-tab.lit-selected:has([data-in-range]) {
+  box-shadow: inset 0 -2px var(--lit-accent);
+}
+.lit-page-tab [role="tab"] {
+  user-select: none;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 1;
+  min-width: 0;
+  padding: 0 6px 0 10px;
+  height: 100%;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 7px;
+}
+.lit-page-tab [role="tab"]:focus-visible { box-shadow: var(--lit-focus-ring); }
+.lit-page-tab [role="tab"] > :first-child { flex: none; }
+.lit-tab-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lit-page-tab .lit-tab-close { height: 20px; width: 20px; opacity: 0; }
+.lit-page-tab:is(:hover, :focus-within, .lit-selected) .lit-tab-close { opacity: 1; }
+@media (hover: none) {
+  .lit-page-tab .lit-tab-close { opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lit-page-tab {
+    transition: background-color 100ms ease-out, color 100ms ease-out;
+  }
+  .lit-page-tab:not(:focus-within) .lit-tab-close {
+    transition: opacity 100ms ease-out, background-color 80ms ease-out;
+  }
+}
+.lit-tabs-bar .lit-tab-new { flex: none; }
+/* Checking descendants here made each result list change restyle the entire app. */
+.lit-app[data-page-tabs] .lit-sidebar:not(.lit-sidebar-peeking) .lit-sidebar-top {
+  height: 39px;
+}
+
+/* The native controls can sit at either end of the title bar. Electron
+   reports the available rectangle in CSS pixels on Windows and Linux.
+   Use the zoom factor for dimensions we only know in native points. */
+:root[data-desktop] {
+  --lit-title-left: env(titlebar-area-x, 0px);
+  --lit-title-width: env(titlebar-area-width, calc(100vw - 140px / var(--lit-native-zoom, 1)));
+  --lit-title-right: max(0px, 100vw - var(--lit-title-left) - var(--lit-title-width));
+  --lit-title-height: max(39px, 39px / var(--lit-native-zoom, 1));
+}
+:root[data-desktop-mac] {
+  --lit-title-left: calc(84px / var(--lit-native-zoom, 1));
+  --lit-title-right: 0px;
+}
+:root[data-desktop][data-native-fullscreen] {
+  --lit-title-left: 0px;
+  --lit-title-right: 0px;
+  --lit-title-height: 39px;
+}
+:root[data-desktop] .lit-sidebar:not(.lit-sidebar-peeking) .lit-sidebar-top {
+  padding-left: max(12px, var(--lit-title-left));
+  height: var(--lit-title-height);
+  flex: none;
+}
+:root[data-desktop] .lit-tabs-bar {
+  order: -1;
+  height: var(--lit-title-height);
+  /* As the sidebar slides in, its width already clears part of the controls. */
+  padding-left: max(8px, var(--lit-title-left) - (100vw - 100%));
+  /* Leave a draggable gap even when the tab list is full. */
+  padding-right: calc(40px + var(--lit-title-right));
+}
+:root[data-desktop] :is(.lit-tabs-bar, .lit-sidebar:not(.lit-sidebar-peeking) .lit-sidebar-top) {
+  -webkit-app-region: drag;
+  user-select: none;
+}
+:root[data-desktop] :is(.lit-tabs-bar > *, .lit-sidebar-top button, .lit-sidebar-resizer, .lit-popover) {
+  -webkit-app-region: no-drag;
+}
+
+/* The loading and sign-in screens have no tab strip to drag. */
+:root[data-desktop] #root:not(:has(> .lit-app[data-page-tabs])) {
+  padding-top: var(--lit-title-height);
+}
+:root[data-desktop] #root:not(:has(> .lit-app[data-page-tabs]))::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--lit-title-height);
+  -webkit-app-region: drag;
+}
+:root[data-desktop] .lit-ws-none { height: 100%; }
+
+/* Keep controls in dialogs below the title area, even in a narrow window. */
+:root[data-desktop] .lit-modal-backdrop {
+  border-top: var(--lit-title-height) solid transparent;
+}
+:root[data-desktop] .lit-inbox-panel {
+  top: var(--lit-title-height);
+}
+@media (max-width: 767.98px) {
+  :root[data-desktop] :is(.lit-threads, .lit-db-peek.lit-db-peek-center) {
+    top: var(--lit-title-height);
+  }
+}
+
+.lit-tab-preview {
+  position: fixed;
+  z-index: 850;
+  width: min(288px, 100vw - 16px);
+  padding: 14px 16px;
+  pointer-events: none;
+  border-radius: 10px;
+  background: var(--lit-popover);
+  box-shadow: var(--lit-shadow);
+  overflow-wrap: anywhere;
+}
+.lit-tab-preview strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  max-height: 60px;
+  overflow: hidden;
+}
+.lit-tab-preview p {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--lit-text-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.lit-page-tab.lit-tab-pinned {
+  flex: 0 0 40px;
+  min-width: 0;
+  padding: 0;
+}
+.lit-tab-pinned [role="tab"] {
+  justify-content: center;
+  padding: 0;
+}
+.lit-tab-pinned:has(+ .lit-page-tab:not(.lit-tab-pinned)) { margin-right: 4px; }

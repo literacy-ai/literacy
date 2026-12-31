@@ -1,0 +1,494 @@
+/* Share menu (features/sharing/ShareMenu.tsx). */
+.lit-popover.lit-share {
+  padding: 0;
+  overflow: visible;
+  max-height: none;
+  display: flex;
+  flex-direction: column;
+}
+.lit-share-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 6px 12px 0;
+  box-shadow: inset 0 -1px 0 var(--lit-border);
+}
+.lit-share-tab {
+  position: relative;
+  padding: 6px 4px 9px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--lit-text-2);
+}
+.lit-share-tab.lit-active {
+  color: var(--lit-text);
+}
+.lit-share-tab.lit-active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--lit-text);
+}
+/* Waiting a moment for the first answer, so the menu opens complete (ShareMenu.tsx). */
+.lit-popover.lit-share.lit-share-held {
+  visibility: hidden;
+}
+/* Placeholder rows while a slow answer loads: gray bars where the names go. */
+.lit-share-placeholder .lit-share-field {
+  cursor: default;
+}
+.lit-share-placeholder .lit-share-input {
+  cursor: default;
+}
+.lit-share-bone {
+  display: inline-block;
+  flex-shrink: 0;
+  max-width: 100%;
+  border-radius: 4px;
+  background: var(--lit-hover);
+}
+.lit-share-bone-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+.lit-share-bone-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+}
+.lit-share-bone-line {
+  height: 10px;
+  vertical-align: middle;
+}
+.lit-share-loading {
+  min-height: 120px;
+  padding: 12px;
+  color: var(--lit-text-3);
+  font-size: 13px;
+}
+.lit-share-note {
+  padding: 12px 12px 4px;
+  font-size: 13px;
+  color: var(--lit-text-2);
+}
+
+/* invite field */
+.lit-share-invite {
+  position: relative;
+  padding: 12px 12px 4px;
+}
+.lit-share-invite-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.lit-share-field {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--lit-border-strong);
+  background: var(--lit-input-bg);
+  cursor: text;
+}
+.lit-share-field.lit-focus {
+  border-color: var(--lit-accent);
+  box-shadow: 0 0 0 1px var(--lit-accent);
+}
+.lit-share-input {
+  flex: 1;
+  min-width: min(120px, 100%);
+  height: 24px;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+  color: var(--lit-text);
+}
+.lit-share-input::placeholder {
+  color: var(--lit-text-3);
+}
+.lit-share-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  min-height: 22px;
+  padding: 2px 4px 2px 8px;
+  border-radius: 4px;
+  background: var(--lit-hover-strong);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  line-height: 18px;
+}
+.lit-share-chip button {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  color: var(--lit-text-2);
+}
+.lit-share-chip button:hover {
+  background: var(--lit-hover-strong);
+}
+.lit-share-invite-btn {
+  height: 32px;
+  flex-shrink: 0;
+}
+.lit-share-invite-level {
+  height: 32px;
+  flex-shrink: 0;
+}
+.lit-share-suggest {
+  position: absolute;
+  z-index: 2;
+  left: 12px;
+  right: 12px;
+  top: calc(100% - 2px);
+  padding: 6px 0;
+  border-radius: 10px;
+  background: var(--lit-popover);
+  box-shadow: var(--lit-shadow);
+  max-height: 300px;
+  overflow-y: auto;
+}
+.lit-share-suggest-head {
+  padding: 2px 12px 6px;
+  font-size: 12px;
+  color: var(--lit-text-2);
+  font-weight: 500;
+}
+.lit-menu-item.lit-share-suggest-item {
+  min-height: 42px;
+  text-align: left;
+}
+
+/* people */
+.lit-share-list {
+  padding: 4px 0;
+  max-height: 260px;
+  overflow-y: auto;
+}
+.lit-share-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 4px 12px;
+}
+.lit-share-avatar {
+  width: 28px;
+  height: 28px;
+  font-size: 13px;
+}
+.lit-share-avatar-email {
+  background: var(--lit-hover-strong);
+  color: var(--lit-text-2);
+  text-transform: none;
+}
+.lit-share-who {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+  text-align: left;
+}
+.lit-share-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--lit-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lit-share-you {
+  color: var(--lit-text-2);
+}
+.lit-share-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 3px;
+  background: var(--lit-tag-orange-bg, var(--lit-hl-orange));
+  color: var(--lit-fg-orange);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 18px;
+  vertical-align: 1px;
+}
+.lit-share-sub {
+  font-size: 12px;
+  color: var(--lit-text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lit-share-inherited {
+  color: var(--lit-text-3);
+}
+.lit-share-origin {
+  color: inherit;
+  font-size: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--lit-border-heavy);
+  text-underline-offset: 2px;
+}
+.lit-share-origin:hover {
+  color: var(--lit-text-2);
+}
+.lit-share-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 14px;
+  color: var(--lit-text-2);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+@media (hover: hover) {
+  button.lit-share-level:hover {
+    background: var(--lit-hover);
+  }
+}
+.lit-share-level.lit-static {
+  color: var(--lit-text-3);
+}
+
+/* general access */
+.lit-share-heading {
+  margin-top: 4px;
+  border-top: 1px solid var(--lit-border);
+  padding: 10px 12px 2px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--lit-text-2);
+}
+.lit-share-general,
+.lit-share-web {
+  padding-bottom: 8px;
+}
+.lit-share-general-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: var(--lit-hover-strong);
+  color: var(--lit-text-2);
+  flex-shrink: 0;
+}
+.lit-share-ws-initial {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  background: var(--lit-text-2);
+  color: var(--lit-bg);
+  font-size: 12px;
+  font-weight: 600;
+}
+.lit-share-ws-initial.lit-small-initial {
+  width: 18px;
+  height: 18px;
+  font-size: 11px;
+}
+.lit-share-general-who {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  max-width: calc(100% + 8px);
+  overflow-wrap: anywhere;
+  text-align: start;
+  margin: 0 -4px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-size: 14px;
+  color: var(--lit-text);
+}
+.lit-share-general-who svg {
+  flex-shrink: 0;
+}
+.lit-share-general-who:hover {
+  background: var(--lit-hover);
+}
+
+/* level menu */
+.lit-share-menu .lit-menu-item.lit-share-option {
+  min-height: 44px;
+  padding: 4px 8px;
+}
+.lit-share-menu .lit-share-remove {
+  color: var(--lit-red);
+}
+.lit-share-check {
+  flex-shrink: 0;
+  color: var(--lit-text);
+}
+
+/* footer */
+.lit-share-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  box-shadow: inset 0 1px 0 var(--lit-border);
+}
+.lit-share-hint {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--lit-text-3);
+}
+.lit-share-copy {
+  flex-shrink: 0;
+  height: 28px;
+  padding: 0 10px;
+  font-size: 14px;
+  gap: 6px;
+}
+
+/* "View only" / "Can comment" next to Share */
+.lit-access-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  margin-right: 4px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--lit-hover);
+  color: var(--lit-text-2);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* footer: "Learn about sharing" */
+.lit-share-learn {
+  padding: 4px 6px;
+  margin-left: -6px;
+  border-radius: 4px;
+}
+.lit-share-learn:hover {
+  background: var(--lit-hover);
+  color: var(--lit-text-2);
+}
+.lit-share-about {
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--lit-text-2);
+}
+.lit-share-about-title {
+  font-weight: 600;
+  color: var(--lit-text);
+  margin-bottom: 6px;
+}
+.lit-share-about ul {
+  margin: 0;
+  padding-left: 16px;
+}
+.lit-share-about li + li {
+  margin-top: 4px;
+}
+.lit-share-about b {
+  color: var(--lit-text);
+  font-weight: 500;
+}
+
+/* "Change and unlink" */
+.lit-share-confirm {
+  padding: 18px 20px 16px;
+}
+.lit-share-confirm-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+.lit-share-confirm-text {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--lit-text-2);
+}
+.lit-share-confirm-actions {
+  flex-wrap: wrap;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/* access requests */
+.lit-share-request {
+  display: block;
+  margin-top: 6px;
+  color: var(--lit-accent-text);
+  font-weight: 500;
+}
+.lit-share-request:hover:not(:disabled) {
+  text-decoration: underline;
+}
+.lit-share-request:disabled {
+  color: var(--lit-text-3);
+  cursor: default;
+}
+.lit-notfound .lit-request-access {
+  margin-right: 8px;
+}
+.lit-request-access-sent {
+  margin: 0 0 12px;
+  color: var(--lit-text-2);
+  font-size: 14px;
+}
+
+/* Keep the recipient field readable when the permission picker appears. */
+@media (max-width: 440px) {
+  .lit-share-invite-row:has(.lit-share-invite-level) {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .lit-share-invite-row:has(.lit-share-invite-level) .lit-share-field {
+    flex-basis: 100%;
+  }
+  .lit-share-row {
+    gap: 6px;
+  }
+  .lit-share-row .lit-share-level {
+    padding-inline: 4px;
+  }
+}
+
+/* Anyone on the web with link (General access) */
+.lit-share-webnote {
+  display: flex;
+  gap: 8px;
+  padding: 2px 12px 8px 16px;
+  font-size: 12px;
+  color: var(--lit-text-2);
+}
+.lit-share-webnote svg {
+  flex: none;
+  margin-top: 1px;
+}

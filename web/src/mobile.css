@@ -1,0 +1,1401 @@
+/* Phone layout (narrow windows and short, touch-only landscape screens): the
+   sidebar is a drawer, the top bar is compact, menus are bottom sheets and
+   dialogs fill the screen. Imported last (main.tsx) so it overrides component
+   styles. The breakpoint matches PHONE_QUERY in lib/phone.ts. Desktop is
+   unchanged: everything here is inside the media query, or styles elements
+   that only exist on phones (bottom sheets, the drawer backdrop). */
+
+/* The drawer wrapper (App.tsx) takes no space of its own on any screen. */
+.lit-drawer {
+  display: contents;
+}
+
+/* ---------- bottom sheets (Popover on a phone) ---------- */
+.lit-popover.lit-sheet-backdrop {
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: auto;
+  max-height: none;
+  padding: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: rgba(15, 15, 15, 0.4);
+  overflow: hidden;
+  touch-action: none;
+  animation: lit-fade-in 160ms ease-out;
+}
+/* A dark page needs a stronger dim to set the sheet apart. */
+:root[data-theme="dark"] .lit-popover.lit-sheet-backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+/* A sheet opened from a sheet dims the page only once. */
+.lit-sheet-backdrop ~ .lit-sheet-backdrop,
+:root[data-theme="dark"] .lit-sheet-backdrop ~ .lit-popover.lit-sheet-backdrop {
+  background: transparent;
+}
+.lit-popover.lit-sheet {
+  left: 0;
+  right: 0;
+  top: auto;
+  bottom: var(--lit-kb, 0px);
+  width: auto;
+  /* A landscape phone: a centered column, not an 852px-wide strip. */
+  max-width: 560px;
+  margin-inline: auto;
+  max-height: calc(var(--lit-vvh, 100dvh) - 48px);
+  padding: 0 0 calc(10px + env(safe-area-inset-bottom));
+  border-radius: 14px 14px 0 0;
+  overscroll-behavior: contain;
+  font-size: 15px;
+  animation: lit-sheet-in 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+.lit-sheet-grip {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  margin-bottom: 2px;
+  background: var(--lit-popover);
+}
+.lit-sheet-grip::before {
+  content: "";
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--lit-border-heavy);
+}
+.lit-sheet .lit-menu-item {
+  min-height: 42px;
+  font-size: 15px;
+}
+.lit-sheet .lit-menu-icon svg {
+  width: 18px;
+  height: 18px;
+}
+/* Keyboard shortcut hints mean nothing on a phone (check marks, which are icons, stay). */
+.lit-sheet .lit-menu-hint:not(:has(svg)) {
+  display: none;
+}
+/* Menus that style their own popover box. */
+.lit-popover.lit-sheet.lit-share,
+.lit-popover.lit-sheet.lit-rename-pop,
+.lit-popover.lit-sheet.lit-db-pop {
+  max-height: calc(var(--lit-vvh, 100dvh) - 48px);
+  overflow-y: auto;
+}
+.lit-popover.lit-sheet.lit-rename-pop {
+  padding: 0 12px calc(12px + env(safe-area-inset-bottom));
+}
+/* ---------- the open comment (a sheet on a phone, see ThreadSheet) ---------- */
+.lit-thread-sheet {
+  display: flex;
+  flex-direction: column;
+  max-height: min(60dvh, calc(var(--lit-vvh, 100dvh) - 56px));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--lit-popover);
+  border-top: 1px solid var(--lit-border);
+  border-radius: 14px 14px 0 0;
+  box-shadow: 0 -6px 24px rgba(15, 15, 15, 0.12);
+  overscroll-behavior: contain;
+  animation: lit-sheet-in 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+.lit-thread-sheet .lit-sheet-grip {
+  flex: none;
+  border-radius: 14px 14px 0 0;
+}
+.lit-thread-sheet-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 4px 16px;
+}
+.lit-thread-sheet-quote {
+  flex: 1;
+  min-width: 0;
+  padding-inline-start: 10px;
+  border-inline-start: 2px solid rgba(255, 203, 0, 0.8);
+  overflow: hidden;
+  color: var(--lit-text-2);
+  font-size: 13px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lit-thread-sheet-head .lit-icon-btn {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+.bn-mantine .lit-thread-sheet .bn-thread.lit-thread-floating {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: auto;
+  margin: 0;
+  padding: 6px 16px 10px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+/* The comments scroll; the reply box stays at the bottom of the sheet. */
+.bn-mantine .lit-thread-sheet .lit-thread .bn-thread-comments {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.lit-thread-sheet .bn-thread-composer {
+  flex: none;
+}
+/* While a comment is edited, its box has the room (the reply box comes back after). */
+.lit-thread-sheet:has(.lit-comment-body [contenteditable="true"]) .bn-thread-composer {
+  display: none;
+}
+.lit-thread-sheet-head .lit-comment-copy {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+/* Comments on phones */
+/* "1/2 Next" in the header: on short screens only (below), where it replaces the "1 of 2" line. */
+.lit-thread-sheet-place {
+  display: none;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  color: var(--lit-text-3);
+  font-size: 12px;
+}
+/* A phone on its side: the open comment may cover the top bar, and loses the grip and the "1 of 2"
+   line, so its comments keep some room above the keyboard (184px of 393px on an iPhone 15). */
+@media (max-height: 500px) {
+  .lit-thread-sheet {
+    max-height: min(var(--lit-vvh, 100dvh), max(60dvh, 240px));
+    overflow: hidden;
+  }
+  .lit-thread-sheet .lit-sheet-grip,
+  .lit-thread-sheet .lit-thread .lit-thread-place {
+    display: none;
+  }
+  .lit-thread-sheet-place {
+    display: inline-flex;
+  }
+  .lit-thread-sheet-head {
+    padding-top: 2px;
+  }
+  .bn-mantine .lit-thread-sheet .bn-thread.lit-thread-floating {
+    gap: 6px;
+    padding: 2px 16px 4px;
+  }
+  .bn-mantine .lit-thread-sheet .lit-thread .bn-thread-composer {
+    padding-top: 4px;
+  }
+  .lit-thread-sheet .lit-composer-field .bn-editor {
+    max-height: 4.5em;
+  }
+}
+@media (max-width: 767.98px), (pointer: coarse) and (max-height: 500px) and (max-width: 960px) {
+  /* Reply boxes (and the page's "Add a comment…"): one row, the text with @ and Send beside it, growing as you type. */
+  .lit-thread .bn-thread-composer .lit-composer,
+  .lit-page-discussion .lit-composer {
+    --lit-composer-lines: 1;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: end;
+  }
+  :is(.lit-thread .bn-thread-composer, .lit-page-discussion) .lit-composer > .lit-comment-avatar {
+    margin: 0 0 6px;
+  }
+  :is(.lit-thread .bn-thread-composer, .lit-page-discussion) .lit-composer-field {
+    padding-block: 7.5px;
+  }
+  :is(.lit-thread .bn-thread-composer, .lit-page-discussion) .lit-composer-buttons {
+    grid-column: 3;
+    gap: 0;
+  }
+  .lit-thread-sheet .lit-composer-field .bn-editor {
+    max-height: min(40vh, 7.5em);
+  }
+  /* Buttons big enough for a finger: @ and Send (Send keeps its small circle), Save and Cancel
+     while editing a comment, and the list's Open / Resolved filter. */
+  .lit-composer-btn,
+  .lit-composer-send {
+    width: 36px;
+    height: 36px;
+  }
+  .lit-composer-send {
+    padding: 4px;
+    /* (Over the hover and disabled colors, which set the whole background.) */
+    background-clip: content-box !important;
+  }
+  .bn-mantine .lit-comment-body .bn-comment-actions-wrapper button {
+    min-width: 36px;
+    min-height: 36px;
+    padding-inline: 12px;
+  }
+  .lit-threads-filter {
+    height: 36px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lit-thread-sheet {
+    animation: none;
+  }
+}
+/* Search ("Cancel" is for phones only). */
+.lit-qs-cancel {
+  display: none;
+}
+@keyframes lit-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes lit-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lit-popover.lit-sheet { transition: transform 160ms ease; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lit-popover.lit-sheet,
+  .lit-popover.lit-sheet-backdrop {
+    animation: none;
+  }
+}
+
+@media (max-width: 767.98px), (pointer: coarse) and (max-height: 500px) and (max-width: 960px) {
+  /* ---------- touch basics ---------- */
+  body {
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+  }
+  /* Below 16 px iOS zooms the page into a focused field. (Titles and search are bigger already.) */
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], .lit-qs-input),
+  textarea:not(.lit-title, .lit-db-peek-title),
+  select {
+    font-size: 16px !important;
+  }
+  .lit-help-btn {
+    display: none;
+  }
+
+  /* Pin actions independently of the scroller so editing never shifts the page. */
+  .lit-phone-actions {
+    position: absolute;
+    z-index: 60;
+    inset-inline: 20px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    max-width: 380px;
+    margin-inline: auto;
+    display: flex;
+    gap: 10px;
+    pointer-events: none;
+  }
+  .lit-phone-actions button {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 46px;
+    height: 46px;
+    border-radius: 24px;
+    color: var(--lit-text);
+    background: color-mix(in srgb, var(--lit-popover) 87%, transparent);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    box-shadow: inset 0 0 0 1px var(--lit-border-strong), 0 3px 14px rgba(0, 0, 0, .12);
+  }
+  .lit-phone-actions .lit-phone-search {
+    flex: 1;
+    font-size: 16px;
+    font-weight: 500;
+  }
+  .lit-phone-actions button:focus-visible { outline: 2px solid var(--lit-accent); }
+  .lit-phone-actions button:disabled { opacity: .55; }
+  @media (prefers-reduced-motion: no-preference) {
+    .lit-phone-actions { animation: lit-fade-in 160ms ease-out; }
+    .lit-phone-actions button { transition: transform 120ms ease-out; }
+    .lit-phone-actions button:active { transform: scale(.95); }
+  }
+  :root[data-keyboard-open] .lit-phone-actions,
+  .lit-main:has(:is(input, textarea, select, [contenteditable="true"]):focus) .lit-phone-actions,
+  body:has(.lit-db-peek, .lit-threads, .lit-thread-sheet, .lit-popover, .lit-modal-backdrop, .lit-inbox-panel, dialog[open]) .lit-phone-actions {
+    display: none;
+  }
+  .lit-main .lit-scroller {
+    scroll-padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+  .lit-empty-workspace {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+
+  /* ---------- drawer sidebar ---------- */
+  .lit-sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 300;
+    width: min(86vw, 340px) !important;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    transform: translateX(-100%);
+    box-shadow: none;
+    font-size: 15px;
+  }
+  .lit-drawer-open .lit-sidebar {
+    transform: none;
+    box-shadow: var(--lit-shadow);
+  }
+  .lit-sidebar-inner {
+    width: 100% !important;
+  }
+  .lit-sidebar-resizer,
+  .lit-sidebar-peek-zone {
+    display: none;
+  }
+  .lit-drawer-shade {
+    pointer-events: none;
+    opacity: 0;
+    position: fixed;
+    inset: 0;
+    z-index: 290;
+    background: rgba(15, 15, 15, 0.4);
+    touch-action: none;
+  }
+  .lit-drawer-backdrop {
+    pointer-events: auto;
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lit-sidebar {
+      transition: transform 200ms;
+    }
+    .lit-drawer-shade {
+      transition: opacity 200ms ease-out;
+    }
+  }
+  .lit-sidebar-top {
+    padding: 8px 8px 6px;
+  }
+  .lit-sidebar .lit-icon-btn,
+  .lit-sidebar .lit-sidebar-top .lit-icon-btn {
+    width: 36px;
+    height: 36px;
+  }
+  .lit-sidebar .lit-sidebar-top {
+    height: 52px;
+  }
+  .lit-sidebar .lit-side-searchbox,
+  .lit-sidebar .lit-side-btn,
+  .lit-sidebar .lit-tree-item,
+  .lit-sidebar .lit-tree-add,
+  .lit-sidebar .lit-section-head,
+  .lit-sidebar .lit-sidebar-bottom .lit-workspace {
+    min-height: 38px;
+    height: 38px;
+    font-size: 15px;
+  }
+  .lit-sidebar .lit-side-searchbox kbd {
+    display: none;
+  }
+  .lit-tree-empty {
+    height: 34px;
+    line-height: 34px;
+  }
+  .lit-section-head {
+    padding-right: 2px;
+  }
+  .lit-section-title {
+    font-size: 13px;
+  }
+  .lit-sidebar .lit-section-head :is(.lit-section-more, .lit-section-add, .lit-section-collapse) {
+    opacity: 1;
+    width: 32px;
+    height: 32px;
+  }
+  /* No hover on touch: a row always shows its chevron and its "•••" and "+" buttons. */
+  /* The whole row height: a tap a little above or below the chevron must not open the page. */
+  .lit-tree-toggle {
+    width: 44px;
+    height: 100%;
+    align-self: stretch;
+    justify-content: flex-end;
+    margin-right: 4px;
+  }
+  .lit-tree-chevron {
+    display: inline-flex;
+    right: auto;
+    width: 20px;
+  }
+  /* A database has no chevron; its icon keeps the same place as a page's beside it. */
+  .lit-tree-item > .lit-tree-icon {
+    box-sizing: border-box;
+    width: 44px;
+    padding-left: 22px;
+    margin-right: 4px;
+    flex-shrink: 0;
+  }
+  .lit-tree-item:hover .lit-tree-toggle .lit-tree-icon {
+    visibility: visible;
+  }
+  .lit-tree-actions {
+    display: flex;
+  }
+  .lit-sidebar .lit-tree-actions .lit-icon-btn {
+    width: 32px;
+    height: 32px;
+  }
+  .lit-sidebar-bottom {
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  }
+
+  /* ---------- top bar ---------- */
+  .lit-topbar {
+    height: calc(48px + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) 6px 0;
+    gap: 2px;
+  }
+  .lit-topbar .lit-icon-btn {
+    width: 36px;
+    height: 44px;
+  }
+  .lit-topbar .lit-icon-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+  .lit-topbar-btn {
+    height: 44px;
+    padding: 0 10px;
+    font-size: 15px;
+  }
+  /* Show only the current page in the mobile breadcrumb. */
+  .lit-crumb-wrap:not(:has([aria-current="page"])),
+  .lit-crumb-sep {
+    display: none;
+  }
+  .lit-parent-pages {
+    display: inline-flex;
+  }
+  /* The privacy indicator follows the crumb. Keep the lock and leave room for the title. */
+  .lit-topbar .lit-private-chip {
+    margin-left: 0;
+    gap: 0;
+    font-size: 0;
+    color: var(--lit-text-2);
+  }
+  .lit-crumb-wrap {
+    flex: 1;
+  }
+  .lit-crumb {
+    max-width: 100%;
+    height: 44px;
+    padding: 0 6px;
+    font-size: 15px;
+  }
+  .lit-crumb span:last-child {
+    min-width: 0;
+  }
+  /* History is also in the page menu. Prioritize the current title and
+     parent picker when other controls compete for space. */
+  @container page-header (max-width: 408px) {
+    .lit-topbar-history,
+    .lit-page-peek-actions :is(.lit-topbar-history, .lit-page-peek-fav) {
+      display: none;
+    }
+    .lit-topbar-btn.lit-locked,
+    .lit-access-chip {
+      font-size: 0;
+      gap: 0;
+      padding-inline: 6px;
+    }
+  }
+  @container path (max-width: 140px) {
+    .lit-crumb > :first-child {
+      display: none;
+    }
+    .lit-crumb {
+      padding-inline: 2px;
+    }
+  }
+  /* A pending save warning must stay legible, even on a locked page. */
+  .lit-topbar:has(.lit-offline) {
+    flex-wrap: wrap;
+    height: auto;
+    padding-bottom: 4px;
+  }
+  .lit-topbar-right:has(.lit-offline) {
+    display: contents;
+  }
+  .lit-topbar .lit-offline {
+    order: 1;
+    flex-basis: 100%;
+    justify-content: center;
+  }
+  /* Copy link and favorite live in the "•••" menu on phones. */
+  .lit-topbar-link,
+  .lit-topbar-fav,
+  .lit-presence,
+  .lit-edited {
+    display: none;
+  }
+
+  /* ---------- page ---------- */
+  .lit-page-body {
+    padding: 0 24px 40vh;
+  }
+  .lit-page-header {
+    padding-top: 36px;
+  }
+  .lit-has-cover .lit-page-header {
+    padding-top: 16px;
+  }
+  .lit-title {
+    font-size: 32px;
+    padding-inline: 2px;
+  }
+  .lit-small-text .lit-title {
+    font-size: 28px;
+  }
+  .lit-cover {
+    height: 26vh;
+    min-height: 140px;
+    max-height: 220px;
+  }
+  .lit-cover-actions,
+  .lit-full-width .lit-cover-actions {
+    display: flex;
+    right: 12px;
+    bottom: 10px;
+  }
+  .lit-cover-actions button {
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  .lit-page-icon {
+    width: 64px;
+    height: 64px;
+    margin-inline-start: -2px;
+  }
+  .lit-page-icon .lit-emoji {
+    font-size: 56px !important;
+  }
+  .lit-page-icon .lit-icon-img {
+    width: 60px;
+    height: 60px;
+  }
+  .lit-has-cover .lit-page-icon {
+    margin-top: -34px;
+  }
+  /* "Add icon", "Add cover", "Add comment": there is no hover to reveal them. */
+  .lit-header-controls {
+    opacity: 1;
+    padding-block: 4px;
+    margin-inline-start: -8px;
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 32px;
+  }
+  .lit-header-controls .lit-ghost-btn,
+  .lit-backlinks .lit-ghost-btn {
+    height: 32px;
+  }
+  .lit-backlink {
+    height: 34px;
+  }
+  .lit-deleted-banner,
+  .lit-template-banner {
+    flex-wrap: wrap;
+    text-align: center;
+  }
+
+  /* ---------- editor ---------- */
+  /* Keep the block menu reachable for media, which has no text keyboard. */
+  .lit-side-menu .lit-side-tip-wrap:first-child,
+  .lit-side-menu .lit-side-tip {
+    display: none !important;
+  }
+  /* Its height is the room phoneMenu.ts finds above the keyboard toolbar (on its popover). */
+  .bn-container .bn-suggestion-menu {
+    width: min(324px, calc(100vw - 16px)) !important;
+    max-height: none !important;
+  }
+  .bn-container .bn-suggestion-menu-item {
+    height: 36px !important;
+    min-height: 36px !important;
+  }
+  .bn-container .bn-toolbar {
+    max-width: calc(100vw - 16px);
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+  }
+  .bn-container .mantine-Menu-dropdown,
+  .bn-container .mantine-Popover-dropdown {
+    max-width: calc(100vw - 16px);
+  }
+  /* The open comment: a sheet along the bottom, above the keyboard (not floating at its text). */
+  .lit-thread-pop {
+    position: fixed !important;
+    inset: auto 0 var(--lit-kb, 0px) 0 !important;
+    transform: none !important;
+    /* Shown also while its text is scrolled out of view. */
+    visibility: visible !important;
+    display: block !important;
+  }
+  /* Room below the page's end, so its last lines can be shown above the sheet. */
+  .lit-editor:has(.lit-thread-sheet) {
+    padding-bottom: 60dvh;
+  }
+  /* Comment buttons big enough for a finger. */
+  .bn-mantine .lit-comment-actions .bn-toolbar-button,
+  .lit-comment-actions .lit-comment-copy {
+    min-width: 36px;
+    min-height: 36px;
+  }
+  .lit-comment-actions {
+    gap: 2px;
+  }
+  .lit-thread-show,
+  .lit-thread-next {
+    min-height: 32px;
+  }
+  /* Comments: a full-screen panel. */
+  .lit-threads {
+    display: block;
+    position: fixed;
+    inset: 0;
+    /* Desktop's flex-start would shrink a fixed box to its content. */
+    align-self: auto;
+    z-index: 700;
+    width: auto;
+    max-height: none;
+    padding: 0 16px calc(24px + env(safe-area-inset-bottom));
+    background: var(--lit-bg);
+    overflow-y: auto;
+  }
+  .lit-threads-head {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    height: calc(48px + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) 0 0;
+    background: var(--lit-bg);
+    font-size: 16px;
+  }
+  .lit-threads-head .lit-icon-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .lit-empty-workspace button {
+    min-height: 44px;
+  }
+  :root:not([data-desktop]) .lit-empty-workspace kbd {
+    display: none;
+  }
+
+  /* ---------- dialogs: full screen ---------- */
+  .lit-modal-backdrop {
+    top: var(--lit-vv-top, 0px);
+    bottom: var(--lit-kb, 0px);
+    padding-top: 0;
+    align-items: stretch;
+  }
+  .lit-modal-backdrop.lit-qs-backdrop {
+    padding: 0;
+  }
+  /* (The new workspace dialog is small and stays a card: workspaces.css. Export is a
+     bottom sheet: "Navigation on phones" below.) */
+  .lit-modal:not(.lit-ws-create, .lit-export),
+  .lit-help,
+  .lit-history {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    border-radius: 0;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* ---------- inbox: full screen ---------- */
+  /* It ends at the keyboard, so a reply box at the bottom of the list can scroll above it. */
+  .lit-inbox-panel {
+    left: 0 !important;
+    top: var(--lit-vv-top, 0px);
+    bottom: var(--lit-kb, 0px);
+    width: 100%;
+    max-width: none;
+    z-index: 400;
+    padding-top: env(safe-area-inset-top);
+  }
+  .lit-inbox-head {
+    height: 48px;
+  }
+  .lit-inbox-head .lit-icon-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  /* ---------- toasts ---------- */
+  /* At the top, under the top bar: the bottom of a phone holds sheets, the drawer's footer,
+     the quick actions and the keyboard. Only the toast's own box takes taps. */
+  .lit-toasts {
+    top: calc(env(safe-area-inset-top) + 52px + var(--lit-vv-top, 0px));
+    bottom: auto;
+    width: calc(100% - 24px);
+    max-width: 480px;
+    gap: 6px;
+  }
+  .lit-toast {
+    max-width: 100%;
+    min-height: 40px;
+    padding: 4px 6px 4px 14px;
+  }
+  /* Short: two lines at most, and only the two newest. */
+  .lit-toast > span {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  .lit-toast:not(:nth-last-child(-n + 2)) {
+    display: none;
+  }
+  .lit-toast-action {
+    min-height: 36px;
+    min-width: 44px;
+    padding: 0 8px;
+    border-radius: 6px;
+  }
+
+  /* ---------- sign-in ---------- */
+  .lit-login {
+    padding: 24px;
+    align-items: flex-start;
+  }
+  .lit-login-card {
+    width: 100%;
+    max-width: 340px;
+    margin: auto;
+  }
+}
+
+/* Leave room to scroll the final caret above the keyboard, including row previews. */
+@media (pointer: coarse) {
+  .lit-page-body:focus-within,
+  .lit-db-peek-body:focus-within {
+    padding-bottom: max(40vh, calc(var(--lit-kb, 0px) + 80px));
+  }
+  .bn-container .bn-mobile-formatting-toolbar {
+    padding-bottom: 0;
+  }
+  /* Typing a comment: the keyboard toolbars (the page's, which counts comments as its own UI, and
+     the comment box's) would sit on the comment's reply box and its Send button. */
+  :root:has(.bn-comment-editor [contenteditable="true"]:focus) .bn-mobile-formatting-toolbar {
+    display: none;
+  }
+  .bn-mobile-formatting-toolbar .bn-toolbar {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+  }
+  .bn-mobile-formatting-toolbar .bn-toolbar-button {
+    flex-shrink: 0;
+  }
+  .lit-sheet.lit-block-menu .lit-menu-item {
+    min-height: 42px;
+  }
+}
+
+/* ---------- search, pickers and dialogs ---------- */
+@media (max-width: 767.98px), (pointer: coarse) and (max-height: 500px) and (max-width: 960px) {
+  .lit-modal.lit-qs {
+    container: phone-search / size;
+  }
+  /* The iPhone keyboard can leave only 129px of the dialog in landscape.
+     Keep the field, Cancel, and results. Restore filters when it closes. */
+  @container phone-search (max-height: 170px) {
+    .lit-qs :is(.lit-qs-footer, .lit-qs-section, .lit-qs-filters) {
+      display: none;
+    }
+    .lit-qs .lit-qs-list {
+      padding-block: 2px;
+    }
+    .lit-qs .lit-qs-list .lit-qs-item {
+      min-height: 40px;
+      padding-block: 6px;
+    }
+  }
+  .lit-qs .lit-qs-input-row {
+    height: clamp(44px, calc(var(--lit-vvh, 100dvh) * 0.14), 56px);
+    gap: 4px;
+    padding: 0 8px 0 16px;
+    border-bottom: 1px solid var(--lit-border);
+  }
+  .lit-qs-filter-toggle {
+    width: 40px;
+    height: 40px;
+  }
+  .lit-qs .lit-qs-pill {
+    height: 32px;
+  }
+  .lit-qs-cancel {
+    display: inline-flex;
+    align-items: center;
+    height: 44px;
+    padding: 0 8px;
+    border-radius: 6px;
+    color: var(--lit-accent-text);
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+  .lit-qs .lit-qs-item {
+    min-height: 44px;
+    padding: 10px;
+  }
+  /* Arrow keys, Enter and Escape hints: no keyboard. Create page stays. */
+  .lit-qs-footer > span,
+  .lit-picker-palette .lit-picker-footer,
+  .lit-qs:not(.lit-palette) .lit-qs-footer,
+  .lit-qs-footer kbd {
+    display: none;
+  }
+  .lit-qs-footer-action {
+    min-height: 40px;
+  }
+
+  /* Emoji and cover pickers in a sheet. */
+  .lit-emoji-picker {
+    height: min(420px, calc(var(--lit-vvh, 100dvh) - 120px));
+  }
+  .lit-emoji-grid {
+    grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+  }
+  .lit-emoji-cell {
+    width: 40px;
+    height: 40px;
+    font-size: 26px;
+  }
+  .lit-cover-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .lit-cover-row {
+    flex-wrap: wrap;
+  }
+  .lit-cover-row .lit-input {
+    flex: 1 1 100%;
+    order: -1;
+    height: 40px;
+  }
+
+  /* Page history: the list of versions on top, the preview below. */
+  .lit-history {
+    flex-direction: column-reverse;
+  }
+  .lit-history-side {
+    width: auto;
+    max-height: 42%;
+    border-bottom: 1px solid var(--lit-border);
+  }
+  .lit-history-preview {
+    border-right: none;
+    padding: 20px 24px;
+  }
+  .lit-history-item {
+    padding: 10px 12px;
+  }
+  .lit-history-actions .lit-btn {
+    height: 40px;
+  }
+
+  /* Keyboard shortcuts list: one column. */
+  .lit-help-head {
+    flex-wrap: wrap;
+  }
+  .lit-help-head .lit-icon-btn {
+    margin-left: auto;
+  }
+  .lit-help-search {
+    order: 1;
+    width: 100%;
+    margin-left: 0;
+  }
+  .lit-help-body {
+    columns: auto;
+  }
+
+  .lit-template-item > .lit-text-btn,
+  .lit-confirm-btn {
+    min-height: 40px;
+  }
+
+  /* Buttons in sheets and dialogs. */
+  .lit-sheet .lit-btn,
+  .lit-modal .lit-btn {
+    height: 38px;
+  }
+}
+
+/* ---------- databases ---------- */
+@media (max-width: 767.98px), (pointer: coarse) and (max-height: 500px) and (max-width: 960px) {
+  .lit-db {
+    --db-pad: 24px;
+  }
+  /* View tabs get their own row (it scrolls sideways); the tools sit on the row below. */
+  .lit-db-bar {
+    flex-wrap: wrap;
+    row-gap: 2px;
+    column-gap: 4px;
+  }
+  .lit-db-tab-strip {
+    flex: 1 0 100%;
+  }
+  .lit-db-tab {
+    height: 36px;
+  }
+  .lit-db-tools {
+    margin-left: auto;
+    gap: 4px;
+  }
+  .lit-db-tool,
+  .lit-db-tool-icon {
+    height: 36px;
+    min-width: 36px;
+    justify-content: center;
+  }
+  .lit-db-new {
+    height: 36px;
+  }
+  .lit-db-new-main {
+    padding: 0 12px;
+  }
+  .lit-db-new-arrow {
+    justify-content: center;
+    min-width: 36px;
+    padding: 0 8px;
+  }
+  .lit-db-search-input {
+    animation: none;
+    width: 120px;
+  }
+  /* Open search: the field gets its own full-width line under the tools, so New stays on screen. */
+  .lit-db-tools:has(> .lit-db-search.lit-open) {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    row-gap: 4px;
+    min-width: 0;
+  }
+  .lit-db-search.lit-open {
+    order: 1;
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .lit-db-search.lit-open .lit-db-search-input {
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+    height: 36px;
+  }
+  .lit-db-chip {
+    height: 32px;
+    max-width: calc(100vw - 48px);
+  }
+  .lit-db-filterbar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0 calc(-1 * var(--db-pad));
+    padding: 2px var(--db-pad) 8px;
+    scrollbar-width: none;
+  }
+  /* "Only for you until reload": the notice wraps, its buttons keep their size. */
+  .lit-db-filterbar.lit-db-personal {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+  .lit-db-filterbar > .lit-db-tool {
+    flex-shrink: 0;
+  }
+
+  /* Delete confirmations: a padded sheet with full-size buttons. */
+  .lit-popover.lit-sheet.lit-db-confirm {
+    padding: 4px 16px calc(16px + env(safe-area-inset-bottom));
+  }
+  .lit-db-confirm-buttons button,
+  .lit-sheet .lit-db-confirm-actions .lit-btn {
+    justify-content: center;
+    height: 44px;
+    text-align: center;
+  }
+
+  /* Table: scrolls sideways inside its own box; no hover gutter. */
+  .lit-db-gutter {
+    display: none;
+  }
+  .lit-db-table-scroll {
+    overscroll-behavior-x: contain;
+  }
+  .lit-db-hscroll {
+    display: none;
+  }
+  .lit-db-resizer {
+    display: none;
+  }
+  .lit-db-newrow {
+    height: 40px;
+  }
+  /* A linked page's open button in the relation picker. */
+  .lit-db-pick-open {
+    width: 36px;
+    height: 36px;
+    margin-block: -6px;
+  }
+
+  /* Board: columns slightly narrower than the screen, snapping as you scroll. */
+  .lit-db-board-scroll {
+    scroll-snap-type: x proximity;
+    scroll-padding: 0 var(--db-pad);
+    overscroll-behavior-x: contain;
+  }
+  .lit-db-col {
+    width: min(276px, calc(100vw - 72px));
+    scroll-snap-align: start;
+  }
+  /* No hover on touch: the column and card buttons always show, big enough for a finger.
+     (Extra classes: the board's own styles load later, with the view.) */
+  .lit-db-col-head .lit-db-col-tools,
+  .lit-db-col-head .lit-db-col-add,
+  .lit-db-card-more {
+    opacity: 1;
+  }
+  .lit-db-col-head .lit-db-col-tools .lit-db-mini-btn,
+  .lit-db-card-more {
+    width: 32px;
+    height: 32px;
+  }
+  .lit-db-card-more {
+    top: 4px;
+    inset-inline-end: 4px;
+  }
+  .lit-db-card-title {
+    padding-inline-end: 32px;
+  }
+  /* Sort sheet: the drag handle and the remove button (extra classes: filters.css loads later). */
+  .lit-db-sort-menu .lit-db-sortrow .lit-db-mini-btn,
+  .lit-db-sortrow > .lit-db-sort-handle {
+    width: 36px;
+    height: 36px;
+  }
+
+  /* Gallery: two columns. */
+  .lit-db-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .lit-db-gcard-preview {
+    height: 100px;
+  }
+
+  /* List: the title gets the whole line, the properties go on a line below it. */
+  .lit-db-listrow {
+    flex-wrap: wrap;
+    row-gap: 2px;
+    min-height: 44px;
+    padding: 6px 6px;
+  }
+  .lit-db-listrow-title {
+    flex: 1 1 calc(100% - 32px);
+  }
+  /* The handle (it opens the row menu) shows at the end of the title line. */
+  .lit-db-listrow:has(> .lit-db-list-handle) > .lit-db-listrow-title {
+    flex-basis: calc(100% - 76px);
+  }
+  /* (Two classes: the list's own styles load later, with the view.) */
+  .lit-db-listrow > .lit-db-list-handle {
+    position: static;
+    order: 1;
+    width: 36px;
+    height: 36px;
+    margin: -4px 0;
+    transform: none;
+    opacity: 1;
+  }
+  .lit-db-listrow-props {
+    order: 2;
+    flex: 1 1 100%;
+    max-width: 100%;
+    padding-left: 28px;
+  }
+  .lit-db-listrow-props:empty {
+    display: none;
+  }
+  .lit-db-peek-title {
+    font-size: 30px;
+  }
+
+  /* Calendar: a compact month. */
+  .lit-db-cal-day {
+    min-height: 72px;
+    padding: 2px;
+  }
+  .lit-db-cal-item {
+    font-size: 11px;
+    padding: 0 3px;
+  }
+  /* Entries show only their title, over almost the whole width of the day. */
+  /* (Three classes: the calendar's own styles load later, with the view.) */
+  .lit-db-cal .lit-db-cal-week > .lit-db-cal-item {
+    margin: 0 1px 2px;
+  }
+  .lit-db-cal .lit-db-cal-week > .lit-db-cal-item.lit-cont-left {
+    margin-left: 0;
+  }
+  .lit-db-cal .lit-db-cal-week > .lit-db-cal-item.lit-cont-right {
+    margin-right: 0;
+  }
+  .lit-db-cal-item .lit-db-card-props,
+  .lit-db-cal-item .lit-db-card-icon {
+    display: none;
+  }
+  .lit-db-cal-add {
+    display: none;
+  }
+  .lit-db-cal-nav > .lit-db-mini-btn,
+  .lit-db-cal-nav > .lit-db-cal-today,
+  .lit-db-cal-nav > .lit-db-cal-nodate {
+    min-width: 36px;
+    height: 36px;
+  }
+  .lit-db-cal-weekdays > div {
+    font-size: 11px;
+    text-align: center;
+  }
+
+  /* Row peek: full screen (over a width saved from dragging its edge on a computer). */
+  .lit-db-peek {
+    left: 0;
+    width: 100% !important;
+    max-width: none;
+    padding-top: env(safe-area-inset-top);
+  }
+  .lit-db-peek-resizer {
+    display: none;
+  }
+  .lit-db-peek-top {
+    height: 48px;
+    padding: 0 6px;
+  }
+  .lit-db-peek-btn {
+    width: 36px;
+    height: 44px;
+  }
+  .lit-db-peek-body {
+    padding: 12px 24px 40vh;
+  }
+  .lit-db-peek .lit-db-rowprop-name {
+    width: 120px;
+  }
+  .lit-db-rowprop {
+    min-height: 36px;
+  }
+}
+
+/* ---------- workspace switcher (its settings dialog has phone rules in workspaces.css) ---------- */
+@media (max-width: 767.98px), (pointer: coarse) and (max-height: 500px) and (max-width: 960px) {
+  .lit-sheet .lit-menu-item.lit-ws-item {
+    min-height: 42px;
+  }
+  .lit-ws-tabs {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .lit-ws-tab {
+    height: 36px;
+    flex-shrink: 0;
+  }
+  .lit-icon-btn.lit-ws-close {
+    width: 44px;
+    height: 44px;
+    right: 2px;
+    top: 4px;
+  }
+  .lit-input.lit-settings-search {
+    height: 36px;
+    margin-bottom: 4px;
+  }
+  .lit-settings-tabs {
+    /* Use the space under the close button. */
+    margin-inline: -8px -52px;
+    padding-inline: 12px;
+  }
+  /* Soft edges hint at more choices offscreen. */
+  .lit-settings-tabs,
+  .lit-palette-choices,
+  .lit-qs-filters {
+    mask-image: linear-gradient(to right, transparent, black 12px, black calc(100% - 12px), transparent);
+  }
+  .lit-settings-tabs .lit-ws-tab {
+    height: 40px;
+  }
+}
+
+/* Navigation on phones: sidebar, Trash, Inbox, Settings, Export, toasts and menus. */
+@media (max-width: 767.98px), (pointer: coarse) and (max-height: 500px) and (max-width: 960px) {
+  /* Keyboard shortcut hints mean nothing on a phone, in any menu (check marks are icons and stay). */
+  .lit-menu-hint:not(:has(svg)),
+  .lit-menu-item kbd {
+    display: none;
+  }
+
+  /* Export: a bottom sheet with its title, not a blank full screen. */
+  .lit-modal-backdrop:has(> .lit-modal.lit-export) {
+    align-items: flex-end;
+  }
+  .lit-modal.lit-export {
+    width: 100%;
+    max-width: 560px;
+    max-height: 100%;
+    overflow-y: auto;
+    padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+    border-radius: 14px 14px 0 0;
+    font-size: 15px;
+    animation: lit-sheet-in 220ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  .lit-export .lit-export-row {
+    min-height: 44px;
+    font-size: 15px;
+  }
+  .lit-export .lit-select {
+    height: 40px;
+    padding: 0 8px;
+  }
+  .lit-export input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
+    margin: 0;
+  }
+  .lit-export .lit-export-actions .lit-btn {
+    height: 44px;
+    padding: 0 18px;
+  }
+
+  /* Tap targets of at least 36px. (":root": the panels' own CSS loads later, with the panel.) */
+  :root .lit-trash-actions .lit-icon-btn {
+    width: 40px;
+    height: 40px;
+  }
+  :root .lit-inbox-reply-send {
+    width: 36px;
+    height: 36px;
+  }
+  :root .lit-banner-btn {
+    min-height: 40px;
+  }
+  :root .lit-ws-dropdown,
+  :root .lit-share-level {
+    height: 40px;
+  }
+  :root .lit-agent-tab {
+    height: 36px;
+  }
+  :root .lit-agent-snippet-copy {
+    width: 36px;
+    height: 36px;
+  }
+  :root .lit-agent-copy {
+    min-height: 36px;
+  }
+  :root .lit-set-switch {
+    width: 44px;
+    height: 26px;
+  }
+  /* Taps a little above or below the switch still reach it (a 42px tall target). */
+  :root .lit-set-switch::before {
+    content: "";
+    position: absolute;
+    inset: -8px -2px;
+  }
+  :root .lit-set-switch span {
+    width: 22px;
+    height: 22px;
+  }
+  :root .lit-set-switch.lit-on span {
+    transform: translateX(18px);
+  }
+  /* Room above a tall sheet for one toast only (Toast.tsx): the newest. */
+  .lit-toasts-tight .lit-toast:not(:last-child) {
+    display: none;
+  }
+  /* The switch is small to look at; its row label toggles it too (controls.tsx). */
+  .lit-set-row:has(.lit-set-row-control > .lit-set-switch:only-child:enabled) .lit-set-row-text {
+    cursor: pointer;
+  }
+}
+
+/* Editor on phones */
+@media (max-width: 767.98px), (pointer: coarse) and (max-height: 500px) and (max-width: 960px) {
+  /* Small editor controls keep their look and place; an invisible ring makes them a finger's size. */
+  .lit-editor .lit-fold-btn::after,
+  .lit-handle-btn::after,
+  .bn-mantine .bn-table-handle::after,
+  .bn-mantine .bn-table-cell-handle::after,
+  .lit-emoji-bar .lit-icon-btn::after {
+    content: "";
+    position: absolute;
+    inset: -8px -6px;
+  }
+  .lit-handle-btn,
+  .bn-mantine .bn-table-handle,
+  .bn-mantine .bn-table-cell-handle,
+  .lit-emoji-bar .lit-icon-btn {
+    position: relative;
+  }
+  .lit-handle-btn.lit-drag-handle {
+    width: 22px;
+  }
+  /* The cell menu button is 14px tall. */
+  .bn-mantine .bn-table-cell-handle::after {
+    inset: -13px -9px;
+  }
+  .lit-emoji-bar .lit-icon-btn {
+    width: 36px;
+    height: 36px;
+  }
+  /* Toolbars that float by a link, an image or selected words (the one on the keyboard too). */
+  .bn-container .bn-toolbar .bn-toolbar-button {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .bn-mantine .bn-panel {
+    max-width: calc(100vw - 16px);
+  }
+  .bn-mantine .bn-panel-button.mantine-Button-root,
+  .bn-mantine .bn-panel .mantine-FileInput-input,
+  .bn-mantine .bn-panel .mantine-TextInput-input {
+    height: 40px;
+    min-height: 40px;
+  }
+  .lit-cover-actions button {
+    min-height: 36px;
+    padding: 4px 12px;
+    font-size: 13px;
+  }
+  /* A table wider than the screen scrolls sideways: a shade at the edge says there is more. */
+  .lit-editor .bn-editor [data-content-type="table"] .tableWrapper {
+    background:
+      linear-gradient(to right, var(--lit-bg) 40%, transparent) left / 24px 100% no-repeat local,
+      linear-gradient(to left, var(--lit-bg) 40%, transparent) right / 24px 100% no-repeat local,
+      linear-gradient(to right, rgba(15, 15, 15, 0.12), transparent) left / 12px 100% no-repeat scroll,
+      linear-gradient(to left, rgba(15, 15, 15, 0.12), transparent) right / 12px 100% no-repeat scroll;
+  }
+}

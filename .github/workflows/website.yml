@@ -1,0 +1,54 @@
+name: Website
+on:
+  workflow_call:
+    inputs:
+      publish:
+        type: boolean
+        default: false
+  pull_request:
+    paths: ['website/**', 'desktop/app/releaseAssets.mjs', 'brand/social-preview.png', '.github/workflows/website-check.yml', 'package-lock.json', '.github/workflows/website.yml']
+  push:
+    branches: [main]
+    paths: ['website/**', 'desktop/app/releaseAssets.mjs', 'brand/social-preview.png', '.github/workflows/website-check.yml', 'package-lock.json', '.github/workflows/website.yml']
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the checked site to GitHub Pages
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-${{ inputs.publish && 'publish' || github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ !inputs.publish }}
+
+jobs:
+  review:
+    if: inputs.publish || github.event_name != 'push' || github.event.repository.private || vars.WEBSITE_PUBLISH != 'enabled'
+    uses: ./.github/workflows/website-check.yml
+    with:
+      publish: ${{ inputs.publish == true }}
+
+  publish:
+    if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && inputs.publish
+    needs: review
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - name: Refuse stale builds or a newly private repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .visibility)" = public
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+      - id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

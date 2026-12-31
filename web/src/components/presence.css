@@ -1,0 +1,203 @@
+/* Who is viewing the page (top bar), and the Offline chip. */
+.lit-presence {
+  align-items: center;
+}
+.lit-presence-avatar {
+  display: inline-flex;
+  padding: 0;
+  border-radius: 50%;
+  margin-left: -4px;
+  box-shadow: 0 0 0 2px var(--lit-bg);
+  /* Overlapping: a photo with transparency must not show the avatar behind it. */
+  background: var(--lit-bg);
+}
+.lit-presence-avatar:first-child {
+  margin-left: 0;
+}
+.lit-presence-avatar:is(:hover, :focus-visible) {
+  z-index: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lit-presence-avatar {
+    transition: transform 120ms ease-out;
+  }
+  .lit-presence-avatar:is(:hover, :focus-visible) {
+    transform: translateY(-2px);
+  }
+}
+.lit-presence-more {
+  height: 22px;
+  min-width: 22px;
+  margin-left: 4px;
+  padding: 0 5px;
+  border-radius: 11px;
+  background: var(--lit-hover);
+  color: var(--lit-text-2);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 22px;
+}
+.lit-presence-more:hover,
+.lit-presence-more.lit-active {
+  background: var(--lit-hover-strong);
+}
+.lit-presence-menu-title {
+  padding: 4px 14px 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--lit-text-2);
+}
+.lit-presence-menu .lit-menu-item {
+  gap: 8px;
+}
+.lit-presence-menu-avatar {
+  display: inline-flex;
+}
+/* Not on the page now (viewed it before): faded. Clear again on hover. */
+.lit-presence-away {
+  opacity: 0.45;
+}
+.lit-presence-avatar.lit-presence-away:is(:hover, :focus-visible) {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lit-presence-avatar.lit-presence-away {
+    transition: transform 120ms ease-out, opacity 120ms ease-out;
+  }
+}
+
+/* A person's card, from their avatar in the top bar. */
+.lit-popover.lit-person-card {
+  padding: 0;
+}
+.lit-person-card-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--lit-border);
+  font-size: 13px;
+  color: var(--lit-text-2);
+}
+.lit-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2f9e6e;
+}
+.lit-person-card-body {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+}
+.lit-person-card-text {
+  min-width: 0;
+}
+.lit-person-card-name {
+  font-size: 15px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lit-person-card-email {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--lit-text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lit-person-card-actions {
+  display: flex;
+  gap: 8px;
+  padding: 0 14px 14px;
+}
+.lit-person-card-actions .lit-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--lit-text);
+  text-decoration: none;
+}
+/* A person's caret flashes when someone jumps to it from the top bar. */
+.lit-cursor-ping {
+  animation: lit-cursor-ping 600ms ease-in-out 2;
+}
+@keyframes lit-cursor-ping {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.lit-offline {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 8px;
+  margin-right: 4px;
+  border-radius: 6px;
+  background: var(--lit-hover);
+  color: var(--lit-text-2);
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: default;
+}
+
+/* "Unsynced edits" opens the list of pages it is about. */
+.lit-offline-btn {
+  cursor: pointer;
+  border: 0;
+  font: inherit;
+}
+.lit-offline-btn:hover {
+  background: var(--lit-hover-strong);
+  color: var(--lit-text);
+}
+.lit-unsynced-body {
+  padding: 10px 12px;
+  font-size: 13px;
+}
+.lit-unsynced-lead {
+  margin: 0 0 8px;
+  color: var(--lit-text-2);
+}
+.lit-unsynced-body ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.lit-unsynced-body li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.lit-unsynced-page {
+  color: var(--lit-text);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--lit-text-3);
+  text-underline-offset: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.lit-unsynced-state {
+  color: var(--lit-text-2);
+}
+.lit-unsynced-discard {
+  margin-inline-start: auto;
+  color: var(--lit-red, #d44c47);
+  font-size: 12px;
+}
+.lit-unsynced-discard:hover {
+  text-decoration: underline;
+}

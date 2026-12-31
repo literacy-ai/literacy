@@ -1,0 +1,134 @@
+import { createContext, useLayoutEffect, useMemo, useRef, useState, type ComponentType } from "react";
+import { calendarZone } from "../../../../shared/calendar";
+import type { PropertyDef } from "../../../../shared/types";
+import { useBootstrap, useUsers } from "../../lib/api";
+import { GroupLabel } from "./BoardView";
+import { useGroupTargets } from "./cells";
+import { LoadMoreBy, type ViewProps } from "./common";
+import { groupDefaults, groupPropOf, rowsByGroup, viewGroups } from "./grouping";
+
+/** True inside grouped tables: one horizontal scrollbar under all the groups replaces each table's own. */
+export const SharedHScroll = createContext(false);
+
+// A property such as Title can produce thousands of distinct groups.
+const GROUP_PAGE_SIZE = 25;
+
+export function RowLayout({ layout: Layout, ...props }: ViewProps & { layout: ComponentType<ViewProps> }) {
+  const { dbId, schema, view } = props;
+  const prop = groupPropOf(schema, view);
+  if (!prop) return <Layout {...props} />;
+  const key = JSON.stringify([dbId, view.id, prop.id, view.dateGrouping]);
+  return <RowGroups key={key} {...props} prop={prop} layout={Layout} />;
+}
+
+/** Keep the table's selection, virtualization and calculations local to each section. */
+function RowGroups({ prop, layout: Layout, ...props }: ViewProps & { prop: PropertyDef; layout: ComponentType<ViewProps> }) {
+  const { rows, view, newRowDefaults } = props;
+  const users = useUsers();
+  const me = useBootstrap().data?.user?.id;
+  const zone = calendarZone();
+  const targets = useGroupTargets(prop);
+  const { groups, byGroup } = useMemo(() => {
+    const byGroup = rowsByGroup(rows, prop, view, targets);
+    return { groups: viewGroups(prop, rows, view, users, byGroup, targets).shown, byGroup };
+  }, [rows, prop, view, users, zone, targets]);
+  const [limit, setLimit] = useState(GROUP_PAGE_SIZE);
+  // Folding a section is personal. It never changes the shared view or its history.
+  const [folded, setFolded] = useState(new Set<string>());
+  const toggle = (key: string) => setFolded((current) => {
+    const next = new Set(current);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    return next;
+  });
+
+  // The sections share columns. Scrolling any table, or expanding a section
+  // after a scroll, should keep the same columns in view.
+  const root = useRef<HTMLDivElement>(null);
+  const left = useRef(0);
+  const synced = useRef(new WeakMap<HTMLElement, number>());
+  const bar = useRef<HTMLDivElement>(null);
+  const tables = () => [...(root.current?.querySelectorAll<HTMLElement>(".lit-db-table-scroll") ?? [])];
+  const align = () => {
+    for (const el of [...tables(), bar.current]) {
+      if (!el || el.scrollLeft === left.current) continue;
+      el.scrollLeft = left.current;
+      synced.current.set(el, el.scrollLeft);
+    }
+  };
+
+  // One scrollbar for all the tables, pinned to the bottom of the window while any group is
+  // in view: per-table bars stacked up between groups, and a long group hid its own.
+  const isTable = view.type === "table";
+  /** The widest table's scroll width when one overflows, else null. */
+  const [barWidth, setBarWidth] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    if (!isTable) return;
+    let raf = 0;
+    const measure = () => {
+      raf = 0;
+      let w: number | null = null;
+      for (const el of tables()) if (el.scrollWidth > el.clientWidth + 1) w = Math.max(w ?? 0, el.scrollWidth);
+      setBarWidth((old) => (old === w ? old : w));
+    };
+    measure();
+    // Measured in a frame, not in the observer callback, so it never loops.
+    const ro = new ResizeObserver(() => {
+      if (!raf) raf = requestAnimationFrame(measure);
+    });
+    for (const el of tables()) {
+      ro.observe(el);
+      if (el.firstElementChild) ro.observe(el.firstElementChild);
+    }
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+    };
+  }, [isTable, groups, folded, limit]);
+  // New or expanded tables, and a bar that just appeared, take the shared position.
+  useLayoutEffect(() => {
+    if (isTable && left.current) align();
+  }, [groups, folded, limit, isTable, barWidth]);
+
+  if (!groups.length) {
+    return <div className="lit-db-groups-empty">{rows.length ? "All groups are hidden" : "No groups to show"}</div>;
+  }
+  return (
+    <div className="lit-db-sections" ref={root} onScrollCapture={(event) => {
+      const el = event.target as HTMLElement;
+      if (!el.classList.contains("lit-db-table-scroll") && el !== bar.current) return;
+      const expected = synced.current.get(el);
+      synced.current.delete(el);
+      if (expected === el.scrollLeft || left.current === el.scrollLeft) return;
+      left.current = el.scrollLeft;
+      align();
+    }}>
+      {groups.slice(0, limit).map((group) => {
+        const items = byGroup.get(group.key) ?? [];
+        const expanded = !folded.has(group.key);
+        return (
+          <section key={group.key} className="lit-db-section" data-group={group.label} aria-label={group.label}>
+            <button type="button" className="lit-db-section-heading" aria-expanded={expanded} onClick={() => toggle(group.key)}>
+              <svg className="lit-db-section-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M4.5 13V3Q4.5 2 5.5 2.6L13 7.3Q14 8 13 8.7L5.5 13.4Q4.5 14 4.5 13Z" fill="currentColor" />
+              </svg>
+              <GroupLabel group={group} prop={prop} />
+              <span className="lit-db-section-count">{items.length}</span>
+            </button>
+            {expanded && (
+              <SharedHScroll.Provider value={isTable}>
+                <Layout {...props} rows={items} {...groupDefaults(prop, view, group.key, newRowDefaults, me)} />
+              </SharedHScroll.Provider>
+            )}
+          </section>
+        );
+      })}
+      {isTable && (
+        <div className="lit-db-hscroll lit-db-hscroll-shared" ref={bar} hidden={barWidth === null} aria-hidden>
+          <div style={{ width: barWidth ?? 0, height: 1 }} />
+        </div>
+      )}
+      <LoadMoreBy hidden={groups.length - limit} by={GROUP_PAGE_SIZE} onClick={() => setLimit((n) => n + GROUP_PAGE_SIZE)} />
+    </div>
+  );
+}

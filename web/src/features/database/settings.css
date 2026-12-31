@@ -1,0 +1,238 @@
+/* View settings menu, property visibility, conditional color. */
+
+.lit-db-layouts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 4px 8px 6px;
+}
+.lit-db-layout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--lit-border, rgba(55, 53, 47, 0.16));
+  background: transparent;
+  color: var(--lit-text-2);
+  font-size: 12px;
+  cursor: pointer;
+}
+.lit-db-layout:hover {
+  background: var(--lit-hover, rgba(55, 53, 47, 0.06));
+}
+.lit-db-layout.lit-active {
+  border-color: var(--lit-accent);
+  color: var(--lit-accent-text);
+  box-shadow: 0 0 0 1px var(--lit-accent) inset;
+}
+
+/* Property visibility */
+.lit-db-vislist {
+  max-height: 420px;
+  overflow-y: auto;
+}
+.lit-db-vis-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.lit-db-linkbtn {
+  border: none;
+  background: transparent;
+  color: var(--lit-accent-text);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0 2px;
+  border-radius: 4px;
+}
+.lit-db-linkbtn:hover {
+  background: var(--lit-hover, rgba(55, 53, 47, 0.06));
+}
+.lit-db-visrow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  margin: 0 4px;
+  padding-inline: 2px 8px;
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1.2;
+  color: var(--lit-text);
+}
+.lit-sheet .lit-db-visrow {
+  height: 42px;
+}
+.lit-sheet .lit-db-vis-handle,
+.lit-sheet .lit-db-vis-eye {
+  width: 32px;
+  height: 100%;
+}
+.lit-db-visrow:hover {
+  background: var(--lit-hover, rgba(55, 53, 47, 0.06));
+}
+.lit-db-visrow.lit-dragging {
+  opacity: 0.4;
+}
+.lit-db-visrow.lit-drop-before::before,
+.lit-db-visrow.lit-drop-after::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  height: 2px;
+  background: var(--lit-accent);
+  border-radius: 1px;
+}
+.lit-db-visrow.lit-drop-before::before {
+  top: -1px;
+}
+.lit-db-visrow.lit-drop-after::after {
+  bottom: -1px;
+}
+.lit-db-vis-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 24px;
+  color: var(--lit-text-3);
+  cursor: grab;
+  touch-action: none;
+  opacity: 0;
+}
+.lit-db-visrow:is(:hover, :focus-within) .lit-db-vis-handle,
+.lit-db-visrow.lit-dragging .lit-db-vis-handle {
+  opacity: 1;
+}
+@media (hover: none) {
+  .lit-db-vis-handle {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lit-db-layout,
+  .lit-db-linkbtn,
+  .lit-db-visrow {
+    transition: background 20ms ease-in;
+  }
+  .lit-db-vis-handle {
+    transition: opacity 200ms;
+  }
+}
+.lit-db-visrow-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lit-db-vis-eye.lit-disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* View tabs being dragged */
+.lit-db-tab.lit-dragging {
+  opacity: 0.4;
+}
+.lit-db-tab.lit-drop-before {
+  box-shadow: -2px 0 0 var(--lit-accent);
+}
+.lit-db-tab.lit-drop-after {
+  box-shadow: 2px 0 0 var(--lit-accent);
+}
+
+/* Conditional color: rules */
+.lit-db-rule-text {
+  color: var(--lit-text-2);
+}
+.lit-db-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(55, 53, 47, 0.16);
+}
+.lit-db-rule-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 10px 8px;
+}
+.lit-db-rule-opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--lit-text-2);
+}
+
+/* Conditional color on rows, cards and cells: use the theme’s highlight colors. */
+.lit-cc-swatch-gray, .lit-cc-gray, .lit-cc-cell-gray { --cc-bg: var(--lit-hl-gray); }
+.lit-cc-swatch-brown, .lit-cc-brown, .lit-cc-cell-brown { --cc-bg: var(--lit-hl-brown); }
+.lit-cc-swatch-orange, .lit-cc-orange, .lit-cc-cell-orange { --cc-bg: var(--lit-hl-orange); }
+.lit-cc-swatch-yellow, .lit-cc-yellow, .lit-cc-cell-yellow { --cc-bg: var(--lit-hl-yellow); }
+.lit-cc-swatch-green, .lit-cc-green, .lit-cc-cell-green { --cc-bg: var(--lit-hl-green); }
+.lit-cc-swatch-blue, .lit-cc-blue, .lit-cc-cell-blue { --cc-bg: var(--lit-hl-blue); }
+.lit-cc-swatch-purple, .lit-cc-purple, .lit-cc-cell-purple { --cc-bg: var(--lit-hl-purple); }
+.lit-cc-swatch-pink, .lit-cc-pink, .lit-cc-cell-pink { --cc-bg: var(--lit-hl-pink); }
+.lit-cc-swatch-red, .lit-cc-red, .lit-cc-cell-red { --cc-bg: var(--lit-hl-red); }
+.lit-db-swatch[class*="lit-cc-swatch-"] {
+  background: var(--cc-bg);
+}
+.lit-cc,
+.lit-cc-cell {
+  background-color: var(--cc-bg) !important;
+}
+
+.lit-db-recovery-note,
+.lit-db-recovery-date {
+  display: block;
+  color: var(--lit-text-3);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.lit-db-recovery-note { padding: 0 12px 8px; }
+.lit-db-recovery-date { margin: 2px 0 4px; }
+
+/* Tasks: the switch, a note under it, and the three fields. */
+.lit-db-tasks-note {
+  padding: 0 12px 6px;
+  color: var(--lit-text-3);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.lit-db-tasks-panel .lit-menu-item:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.lit-db-tasks-panel .lit-menu-item:disabled:hover {
+  background: transparent;
+}
+.lit-db-tasks-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+  margin: 0 4px;
+  padding: 0 8px;
+  font-size: 14px;
+  color: var(--lit-text);
+}
+.lit-db-tasks-field > span {
+  flex: none;
+}
+.lit-db-tasks-field .lit-dd {
+  margin-inline-end: -4px;
+}
+.lit-db-tasks-field .lit-db-linkbtn {
+  font-size: 13px;
+  padding: 2px 4px;
+}

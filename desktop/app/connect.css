@@ -1,0 +1,41 @@
+:root {
+  color-scheme: light dark;
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, sans-serif;
+  color: light-dark(#292925, #efefee);
+  background: light-dark(#fff, #191919);
+}
+body { margin: 0; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: 39px; -webkit-app-region: drag; }
+main { padding: 55px 40px 28px; }
+img { display: block; border-radius: 12px; outline: 1px solid #8883; }
+h1 { font-size: 24px; letter-spacing: -.6px; margin: 16px 0 4px; }
+p { color: light-dark(#63635f,#b6b6b2); margin: 0; }
+form { margin-top: 24px; }
+label { font-size: 13px; font-weight: 510; }
+input, button { width: 100%; box-sizing: border-box; font: inherit; padding: 9px 12px; border-radius: 8px; }
+input { margin-top: 6px; background: #8881; border: 1px solid #8885; color: inherit; }
+:focus-visible { outline: 2px solid #2484e5; outline-offset: 1px; }
+#hint { margin: 8px 0; font-size: 13px; min-height: 40px; }
+.error { color: light-dark(#ba3030,#ff8787); }
+button { background: light-dark(#222,#efefef); color: light-dark(white,#191919); border: 0; font-weight: 540; cursor: pointer; }
+button:hover { opacity: .87; }
+button:active { opacity: .75; }
+button:disabled { opacity: .6; cursor: progress; }
+form .actions { display: flex; gap: 10px; }
+#cancel, #choose-server { color: inherit; background: transparent; border: 1px solid #8886; }
+#cancel { width: auto; padding-inline: 20px; }
+#cancel:hover, #choose-server:hover { background: #8882; }
+
+section { margin-top: 22px; }
+#local-status { font-size: 13px; margin-top: 6px; }
+#choose-server { margin-top: 6px; }
+#choose-server:not([hidden]) + .separator { display: none; }
+.separator { display: flex; align-items: center; gap: 12px; margin-top: 18px; color: light-dark(#63635f,#b6b6b2); font-size: 13px; }
+.separator::before, .separator::after { content: ""; flex: 1; border-top: 1px solid #8884; }
+section:not([hidden]) + form { margin-top: 16px; }
+section:not([hidden]) + form button[type=submit] { color: inherit; border: 1px solid #8886; background: #8881; }
+.resuming main { text-align: center; padding-top: 185px; }
+.resuming img { margin: auto; }
+.resuming section, .resuming form { display: none; }
+.local-only .separator, .local-only form > :not(.actions), .local-only button[type=submit] { display: none; }
+.local-only #cancel { width: 100%; }

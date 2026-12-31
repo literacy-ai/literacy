@@ -1,0 +1,34 @@
+/* Fade only the overlay, leaving row colors, cover images and drop indicators intact. */
+.lit-db-cal-nodate-item {
+  position: relative;
+}
+:is(.lit-db-card, .lit-db-gcard, .lit-db-listrow, .lit-db-cal-item, .lit-db-cal-nodate-item)[data-row] {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background: var(--lit-accent-bg);
+    opacity: 0;
+  }
+  &.lit-card-selected::after {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &::after {
+      transition: opacity 200ms ease;
+    }
+  }
+}
+
+.lit-db-selection-actions {
+  position: sticky;
+  top: 48px;
+  z-index: 4;
+  height: 0;
+}
+.lit-db-selection-actions .lit-db-selbar {
+  left: auto;
+  inset-inline-start: 0;
+}

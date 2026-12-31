@@ -1,0 +1,65 @@
+.lit-downloads {
+  display: flex;
+  height: 100%;
+  overflow: auto;
+  padding: 40px 22px;
+  color: var(--lit-text);
+  line-height: 1.5;
+}
+.lit-downloads > .lit-installers {
+  width: min(100%, 520px);
+  margin: auto;
+}
+.lit-downloads h1 {
+  font-size: 28px;
+  letter-spacing: -.025em;
+  margin: 16px 0 6px;
+}
+.lit-installers p {
+  margin: 0;
+  color: var(--lit-sidebar-text);
+}
+.lit-installers ul {
+  list-style: none;
+  padding: 0;
+  margin: 26px 0 18px;
+  border-top: 1px solid var(--lit-border-strong);
+}
+.lit-installers li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--lit-border-strong);
+}
+.lit-installers li h2 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+}
+.lit-installers li div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lit-installers li > p { flex-basis: 100%; }
+.lit-installers .lit-download-note { font-size: 13px; }
+.lit-download-link {
+  color: var(--lit-text);
+  text-decoration: none;
+}
+.lit-installers .lit-download-link { height: 38px; }
+.lit-installers > a {
+  display: inline-block;
+  margin-top: 20px;
+  color: var(--lit-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--lit-border-heavy);
+}
+.lit-installers > a:hover { text-decoration-color: currentColor; }
+@media (pointer: coarse) {
+  .lit-installers .lit-download-link { height: 44px; }
+}

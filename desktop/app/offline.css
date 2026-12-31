@@ -1,0 +1,17 @@
+body { display: grid; min-height: 100vh; place-items: center; }
+main { text-align: center; width: min(358px, 85vw); padding: 24px 0; }
+img { margin: 0 auto; border-radius: 13px; }
+h1 { line-height: 1.25; margin: 22px 0 10px; }
+#detail { font-size: 15px; line-height: 1.5; text-wrap: balance; }
+.server {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: #8881; padding: 5px 10px; border-radius: 6px;
+  color: light-dark(#585854, #b6b6b2); font-size: 13px;
+  max-width: calc(100% - 20px); margin: 16px auto 0;
+}
+#address { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+svg { flex: none; }
+.actions:not([hidden]) { display: flex; justify-content: center; gap: 10px; margin-top: 26px; }
+button { width: auto; padding: 8px 18px; }
+#change { color: inherit; background: transparent; border: 1px solid #8886; }
+#change:hover { background: #8882; }

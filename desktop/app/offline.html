@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Literacy</title>
+  <link rel="stylesheet" href="connect.css">
+  <link rel="stylesheet" href="offline.css">
+</head>
+<body>
+  <main>
+    <img src="logo.svg" width="56" height="56" alt="Literacy">
+    <div role="status" aria-live="polite">
+      <h1>Connecting to Literacy…</h1>
+      <p id="detail"></p>
+    </div>
+    <div class="server">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35">
+        <rect x="1.5" y="2" width="13" height="5" rx="1.5"/><rect x="1.5" y="9" width="13" height="5" rx="1.5"/>
+        <path d="M4 4.5h1.6M4 11.5h1.6"/>
+      </svg>
+      <span id="address"></span>
+    </div>
+    <div class="actions" hidden>
+      <button id="retry">Try again</button>
+      <button id="change">Change server</button>
+    </div>
+  </main>
+</body>
+</html>

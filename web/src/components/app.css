@@ -1,0 +1,650 @@
+/* Sidebar, menu and panel styles.
+   Loaded after styles.css; selectors are kept specific enough to win. */
+
+/* ---------- sidebar header: toggle and compose ---------- */
+.lit-sidebar .lit-sidebar-top {
+  height: 44px;
+  padding: 0 12px;
+  gap: 2px;
+}
+.lit-sidebar-top .lit-sidebar-customize {
+  margin-left: auto;
+}
+.lit-section-head .lit-section-collapse {
+  width: 24px;
+  height: 24px;
+  color: var(--lit-text-2);
+}
+.lit-section-head .lit-section-collapse:disabled {
+  background: transparent;
+  color: var(--lit-text-3);
+  cursor: default;
+}
+
+/* Keep the disclosure arrow distinct from the page icon and the preview link. */
+@media (min-width: 768px) {
+  .lit-sidebar .lit-tree-item .lit-tree-toggle.lit-branch {
+    width: 38px;
+    margin-left: -8px;
+    justify-content: flex-end;
+  }
+  .lit-sidebar .lit-tree-toggle.lit-branch .lit-tree-chevron {
+    display: inline-flex;
+    width: 16px;
+  }
+  .lit-sidebar .lit-tree-toggle.lit-branch .lit-tree-chevron svg {
+    width: 12px;
+    height: 12px;
+  }
+  .lit-sidebar .lit-tree-item .lit-tree-toggle.lit-branch .lit-tree-icon {
+    visibility: visible;
+  }
+  .lit-sidebar .lit-tree-toggle:not(.lit-branch),
+  .lit-sidebar .lit-tree-item:not(.lit-flat-item) > .lit-tree-icon {
+    margin-left: 8px;
+  }
+}
+.lit-sidebar-bottom {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 2px;
+}
+.lit-sidebar .lit-sidebar-bottom .lit-side-btn {
+  flex: 0 0 auto;
+  width: auto;
+  aspect-ratio: 1;
+  justify-content: center;
+  padding: 0;
+}
+.lit-sidebar-bottom .lit-side-label {
+  display: none;
+}
+.lit-sidebar .lit-sidebar-bottom .lit-workspace {
+  height: 30px;
+  padding: 0 6px;
+  gap: 8px;
+  font-size: 14px;
+}
+.lit-sidebar .lit-sidebar-bottom .lit-workspace svg {
+  color: var(--lit-text-3);
+  flex-shrink: 0;
+}
+.lit-side-searchbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 32px;
+  margin: 0 0 12px;
+  padding: 0 6px 0 8px;
+  border: 1px solid var(--lit-border-strong);
+  border-radius: 8px;
+  background: var(--lit-bg);
+  color: var(--lit-text-3);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.2;
+  transition: background 20ms ease-in;
+  cursor: pointer;
+  text-align: left;
+}
+.lit-side-searchbox:is(:hover, :focus-visible) {
+  background: var(--lit-hover);
+}
+.lit-side-searchbox span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lit-side-searchbox svg,
+.lit-side-searchbox kbd {
+  flex-shrink: 0;
+}
+.lit-side-searchbox kbd {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--lit-hover-strong);
+  color: var(--lit-text-2);
+}
+:root[data-theme="dark"] .lit-side-searchbox:not(:hover) {
+  background: transparent;
+}
+.lit-sidebar .lit-workspace-avatar {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  font-size: 11px;
+}
+.lit-workspace-avatar.lit-workspace-avatar-lg {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--lit-text);
+  color: var(--lit-bg);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.lit-sidebar .lit-sidebar-top .lit-icon-btn {
+  width: 28px;
+  height: 28px;
+  color: var(--lit-text-2);
+}
+.lit-sidebar .lit-sidebar-top .lit-icon-btn:hover {
+  color: var(--lit-text);
+}
+
+/* Keep primary destinations together, wrapping at narrow sidebar widths. */
+.lit-sidebar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 2px;
+}
+.lit-sidebar .lit-sidebar-actions .lit-side-btn {
+  width: auto;
+  flex: 0 0 auto;
+  height: 32px;
+  border-radius: 8px;
+  line-height: 1.2;
+}
+.lit-sidebar-actions .lit-side-btn:is(.lit-active, :hover) .lit-side-icon {
+  color: inherit;
+}
+.lit-sidebar .lit-side-icon svg {
+  width: 19px;
+  height: 19px;
+}
+.lit-sidebar-actions .lit-side-btn .lit-side-icon svg,
+.lit-sidebar-compose svg {
+  width: 20px;
+  height: 20px;
+}
+@media (min-width: 768px) {
+  /* Leave room for the editor and its gutters when the window shrinks. */
+  .lit-sidebar:not(.lit-sidebar-peeking),
+  .lit-sidebar:not(.lit-sidebar-peeking) .lit-sidebar-inner {
+    max-width: calc(100vw - 512px);
+  }
+  .lit-sidebar .lit-tree-item.lit-flat-item {
+    padding-left: 16px;
+  }
+  .lit-sidebar .lit-sidebar-scroll .lit-tree-add {
+    padding-left: 20px;
+  }
+}
+.lit-sidebar .lit-sidebar-actions {
+  padding: 0 12px 12px;
+}
+.lit-sidebar .lit-side-btn {
+  height: 30px;
+  gap: 6px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-weight: 500;
+  color: var(--lit-sidebar-text);
+}
+.lit-sidebar .lit-side-btn.lit-active {
+  background: var(--lit-active);
+  color: var(--lit-text);
+}
+.lit-sidebar .lit-side-btn .lit-side-icon {
+  width: 22px;
+  color: var(--lit-text-2);
+}
+.lit-sidebar .lit-side-btn .lit-side-hint {
+  opacity: 0;
+  transition: opacity 120ms;
+}
+.lit-sidebar .lit-side-btn:is(:hover, :focus-visible) .lit-side-hint {
+  opacity: 1;
+}
+
+/* ---------- tree rows: one left edge for icons and titles everywhere ---------- */
+@media (max-width: 767.98px) {
+  .lit-sidebar .lit-tree-item.lit-flat-item { padding-left: 8px; }
+}
+.lit-sidebar .lit-tree-add {
+  padding: 0 8px 0 12px;
+  gap: 10px;
+  font-weight: 500;
+  font-size: 14px;
+}
+.lit-sidebar .lit-tree-empty {
+  font-weight: 500;
+  font-size: 14px;
+}
+.lit-sidebar .lit-section {
+  margin-bottom: 12px;
+}
+.lit-sidebar .lit-section-head.lit-drop-target {
+  background: var(--lit-accent-bg);
+}
+.lit-sidebar .lit-tree-item[draggable="true"]:active {
+  cursor: grabbing;
+}
+/* ---------- closed sidebar peeks on hover ---------- */
+.lit-sidebar-peek-zone {
+  position: fixed;
+  left: 0;
+  top: 44px;
+  bottom: 0;
+  width: 12px;
+  z-index: 90;
+}
+.lit-sidebar.lit-sidebar-peeking {
+  position: fixed;
+  z-index: 100;
+  left: 0;
+  bottom: 12px;
+  height: auto;
+  width: auto !important;
+  border-radius: 0 10px 10px 0;
+  box-shadow: var(--lit-shadow);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lit-sidebar.lit-sidebar-peeking {
+    animation: lit-peek-in 200ms ease;
+  }
+}
+@keyframes lit-peek-in {
+  from {
+    transform: translateX(-24px);
+    opacity: 0;
+  }
+}
+
+/* ---------- account menu ---------- */
+.lit-account-user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 14px 6px;
+  font-size: 13px;
+  color: var(--lit-text-2);
+}
+
+/* ---------- rename popover ---------- */
+.lit-popover.lit-rename-pop {
+  padding: 4px;
+}
+.lit-rename {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.lit-rename-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  border: 1px solid var(--lit-border-strong);
+}
+.lit-rename .lit-input {
+  flex: 1;
+  height: 28px;
+  min-width: 0;
+}
+
+/* ---------- menus ---------- */
+.lit-menu-footer {
+  line-height: 1.5;
+}
+
+/* ---------- move-to list: show where a page lives ---------- */
+.lit-move-path {
+  font-size: 12px;
+  color: var(--lit-text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 45%;
+}
+.lit-move .lit-menu-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Keep sidebar rows and add-page controls aligned. */
+.lit-sidebar .lit-tree-item,
+.lit-sidebar .lit-tree-add {
+  height: 30px;
+}
+
+/* Page actions and details */
+.lit-page-actions:not(.lit-sheet) {
+  max-height: calc(100vh - 64px);
+  padding-block: 6px;
+}
+.lit-page-actions .lit-block-menu-input {
+  display: block;
+  width: calc(100% - 16px);
+  margin: 4px 8px 8px;
+}
+.lit-page-actions:not(:has(.lit-menu-item:hover, .lit-active)) input:focus + .lit-menu-item {
+  background: var(--lit-hover);
+}
+.lit-page-actions .lit-menu-footer {
+  border-top: 1px solid var(--lit-border);
+  margin: 4px 12px 0;
+  padding: 10px 0 2px;
+}
+.lit-db-peek-body.lit-full-width {
+  max-width: none;
+}
+.lit-db-peek-body.lit-font-serif .lit-db-peek-title {
+  font-family: var(--lit-serif);
+}
+.lit-db-peek-body.lit-font-mono .lit-db-peek-title {
+  font-family: var(--lit-mono);
+}
+.lit-page-details {
+  display: grid;
+  gap: 6px;
+}
+.lit-page-attribution {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  overflow-wrap: anywhere;
+}
+.lit-page-attribution time {
+  display: block;
+}
+.lit-menu-empty {
+  padding: 6px 14px 8px;
+  color: var(--lit-text-3);
+  font-size: 13px;
+}
+.lit-topbar-btn.lit-locked {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--lit-text-3);
+}
+
+/* ---------- page rows and crumbs are real links (Cmd+click and middle-click open a new tab) ---------- */
+a.lit-tree-item,
+a.lit-crumb,
+a.lit-backlink,
+a.lit-trash-open {
+  color: inherit;
+  text-decoration: none;
+  -webkit-user-drag: element;
+}
+.lit-sidebar a.lit-tree-item.lit-multi-selected,
+.lit-sidebar a.lit-tree-item.lit-multi-selected:hover {
+  background: var(--lit-accent-bg);
+  color: var(--lit-text);
+}
+.lit-sidebar a.lit-tree-item.lit-multi-selected:hover {
+  background-image: linear-gradient(var(--lit-hover), var(--lit-hover));
+}
+.lit-page-drag-count {
+  position: fixed;
+  top: -60px;
+  left: 0;
+  padding: 4px 10px;
+  border-radius: 6px;
+  color: var(--lit-on-accent);
+  background: var(--lit-accent);
+  font-size: 14px;
+  pointer-events: none;
+}
+a.lit-tree-item:focus-visible,
+a.lit-tree-item[data-revealed]:focus,
+a.lit-crumb:focus-visible {
+  outline: 2px solid var(--lit-accent);
+  outline-offset: -2px;
+}
+
+.lit-sidebar .lit-tree-item:focus-visible .lit-tree-actions,
+.lit-sidebar .lit-tree-actions:focus-within {
+  display: flex;
+}
+.lit-sidebar .lit-tree-item:focus-visible .lit-tree-toggle .lit-tree-icon {
+  visibility: hidden;
+}
+.lit-sidebar .lit-tree-item:focus-visible .lit-tree-chevron {
+  display: inline-flex;
+}
+.lit-page-submenu button:focus-visible,
+.lit-page-menu .lit-menu-item:focus-visible,
+.lit-page-actions .lit-menu-item:focus-visible {
+  background: var(--lit-hover);
+  outline: 2px solid var(--lit-accent);
+  outline-offset: -2px;
+}
+
+/* ---------- page menu (sidebar ••• and right-click) ---------- */
+.lit-page-menu .lit-menu-header {
+  padding: 2px 12px 4px;
+  color: var(--lit-text-3);
+}
+.lit-page-menu .lit-menu-footer {
+  padding-top: 0;
+}
+.lit-sidebar .lit-side-btn.lit-drop-target {
+  background: var(--lit-accent-bg);
+  box-shadow: inset 0 0 0 2px var(--lit-accent);
+}
+
+.lit-sidebar .lit-sidebar-top .lit-sidebar-toggle,
+.lit-topbar .lit-sidebar-toggle,
+.lit-tabs-bar .lit-sidebar-toggle {
+  color: var(--lit-sidebar-text);
+}
+.lit-topbar .lit-sidebar-toggle { margin-left: -4px; }
+
+/* ---------- export dialog ---------- */
+.lit-modal.lit-export {
+  width: 360px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.lit-export-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+.lit-export-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+.lit-export-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* ---------- Top bar breadcrumbs and Private label ---------- */
+.lit-crumb.lit-crumb-more {
+  padding: 0 6px;
+  color: var(--lit-text-2);
+}
+.lit-crumb.lit-active {
+  background: var(--lit-hover);
+}
+a.lit-menu-item.lit-crumb-menu-item {
+  color: inherit;
+  text-decoration: none;
+}
+.lit-private-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  margin-left: 6px;
+  padding: 0 4px;
+  color: var(--lit-text-3);
+  font-size: 13px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+/* ---------- cover: Change cover / Reposition, and the picker's tabs ---------- */
+.lit-cover .lit-cover-actions.lit-shown {
+  display: flex;
+}
+.lit-cover.lit-cover-repositioning {
+  cursor: move;
+}
+.lit-cover-hint {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 4px 12px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.4);
+  color: #fff;
+  font-size: 14px;
+  pointer-events: none;
+}
+.lit-cover-tabs {
+  margin: 0 -12px 8px;
+}
+.lit-cover-pane {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0 4px;
+}
+.lit-cover-pane .lit-input,
+.lit-cover-pane .lit-btn {
+  width: 100%;
+  max-width: 360px;
+  justify-content: center;
+}
+
+/* ---------- icon picker: tabs, filter row with Random and skin tone ---------- */
+.lit-emoji-tabs .lit-emoji-tab {
+  border-bottom-color: transparent;
+  color: var(--lit-text-2);
+}
+.lit-emoji-tabs .lit-emoji-tab.lit-active {
+  border-bottom-color: var(--lit-text);
+  color: var(--lit-text);
+}
+.lit-emoji-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 8px 8px 4px;
+}
+.lit-emoji-bar .lit-emoji-search {
+  margin: 0;
+  flex: 1;
+  width: auto;
+}
+.lit-emoji-bar .lit-icon-btn {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border: 1px solid var(--lit-border);
+  border-radius: 6px;
+}
+.lit-emoji-tone {
+  font-size: 16px;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+}
+.lit-emoji-tones {
+  position: absolute;
+  right: 0;
+  top: 34px;
+  z-index: 2;
+  display: flex;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--lit-popover);
+  box-shadow: var(--lit-shadow);
+}
+.lit-emoji-cell.lit-active {
+  background: var(--lit-hover-strong);
+}
+.lit-emoji-upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 12px;
+}
+.lit-emoji-upload .lit-btn {
+  width: 100%;
+  justify-content: center;
+}
+
+/* ---------- empty new page: "Press Enter…" and "Get started with" ---------- */
+.lit-new-hint {
+  margin-top: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  color: var(--lit-text-3);
+  font-size: 14px;
+}
+.lit-new-hint-text {
+  margin-bottom: 16px;
+}
+.lit-new-hint-label {
+  font-size: 12px;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+.lit-new-hint-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 6px;
+  margin-inline-start: -6px;
+  border-radius: 6px;
+  color: var(--lit-text-2);
+}
+.lit-new-hint-item:hover {
+  background: var(--lit-hover);
+}
+@media (pointer: coarse) {
+  .lit-new-hint-item {
+    height: 44px;
+  }
+}
+/* While the hint shows, it takes the place of the editor's own "Write, press '/'…" line. */
+.lit-page-body:has(> .lit-new-hint) .lit-editor .bn-block-content::after,
+.lit-page-body:has(> .lit-new-hint) .lit-editor .bn-inline-content::before {
+  content: none !important;
+}
+.lit-page-body > .lit-new-hint {
+  margin-top: -27px;
+  pointer-events: none;
+}
+.lit-page-body:has(> .lit-new-hint) .lit-editor.lit-loading:not([data-editor-page]) .lit-loading-body {
+  display: none;
+}
+.lit-page-body:has(.lit-editor .lit-load-error) > .lit-new-hint {
+  margin-top: 4px;
+}
+.lit-page-body > .lit-new-hint .lit-new-hint-item {
+  pointer-events: auto;
+}

@@ -1,0 +1,26 @@
+.lit-text-actions [role="group"] {
+  outline: none;
+}
+
+.lit-selection-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  margin: 3px 6px;
+  gap: 2px;
+}
+
+.lit-selection-grid .lit-menu-item {
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 30px;
+  margin: 0;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.lit-selection-grid .lit-menu-item[aria-pressed="true"] {
+  color: var(--lit-accent-text);
+  background: var(--lit-hover);
+}

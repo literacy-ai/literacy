@@ -1,0 +1,90 @@
+{
+  "collab-poster": {
+    "width": 2080,
+    "height": 1240
+  },
+  "agent-poster": {
+    "width": 1540,
+    "height": 1120
+  },
+  "hero": {
+    "width": 2560,
+    "height": 1600
+  },
+  "editor": {
+    "width": 1920,
+    "height": 1440
+  },
+  "comments": {
+    "width": 1124,
+    "height": 556
+  },
+  "slash": {
+    "width": 1028,
+    "height": 1468
+  },
+  "share": {
+    "width": 1032,
+    "height": 928
+  },
+  "inbox": {
+    "width": 800,
+    "height": 1280
+  },
+  "search": {
+    "width": 1536,
+    "height": 1008
+  },
+  "commands": {
+    "width": 1536,
+    "height": 1008
+  },
+  "import": {
+    "width": 1608,
+    "height": 1132
+  },
+  "templates": {
+    "width": 1208,
+    "height": 656
+  },
+  "agents": {
+    "width": 1408,
+    "height": 1742
+  },
+  "board": {
+    "width": 2080,
+    "height": 1600
+  },
+  "table": {
+    "width": 2080,
+    "height": 1600
+  },
+  "peek": {
+    "width": 2560,
+    "height": 1600
+  },
+  "calendar": {
+    "width": 2080,
+    "height": 1600
+  },
+  "list": {
+    "width": 2080,
+    "height": 1600
+  },
+  "gallery": {
+    "width": 2080,
+    "height": 1600
+  },
+  "sidebar": {
+    "width": 1920,
+    "height": 1440
+  },
+  "android": {
+    "width": 824,
+    "height": 1718
+  },
+  "iphone": {
+    "width": 786,
+    "height": 1518
+  }
+}
