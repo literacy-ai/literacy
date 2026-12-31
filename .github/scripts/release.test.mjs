@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
-import { plan, publish, releaseCompose } from "./release.mjs";
+import { get, plan, publish, releaseCompose } from "./release.mjs";
 import { parseBuildInfo } from "../../shared/buildInfo.mjs";
 
 test("images and Git archives report only the release number and exact source commit", () => {
@@ -75,6 +75,19 @@ function fixture() {
   const release = () => publish({ previous: "v1.0.0", version: "1.1.0" }, env, exec, api);
   return { env, state, writes, release };
 }
+
+test("API reads retry a dropped connection, but not forever", async t => {
+  let calls = 0;
+  t.mock.method(globalThis, "fetch", async () => {
+    if (++calls < 3) throw new TypeError("fetch failed");
+    return new Response(JSON.stringify({ ok: true }));
+  });
+  assert.deepEqual(await get("repos/literacy-ai/literacy"), { ok: true });
+  assert.equal(calls, 3);
+  calls = -10;
+  await assert.rejects(get("repos/literacy-ai/literacy"), /fetch failed/);
+  assert.equal(calls, -7);
+});
 
 test("publish both tested architectures and create the release before promoting latest", async () => {
   for (const firstPackage of [true, false]) {

@@ -36,10 +36,18 @@ export function plan(bump, exec = run, dryRun = false) {
 }
 
 export async function get(path, allowMissing = false) {
-  const response = await fetch("https://api.github.com/" + path, {
-    headers: { Authorization: "Bearer " + process.env.GH_TOKEN },
-    redirect: "error", signal: AbortSignal.timeout(15_000),
-  });
+  let response;
+  for (let attempt = 1; !response; attempt++) {
+    try {
+      response = await fetch("https://api.github.com/" + path, {
+        headers: { Authorization: "Bearer " + process.env.GH_TOKEN },
+        redirect: "error", signal: AbortSignal.timeout(15_000),
+      });
+    } catch (error) {
+      // GitHub closes connections left idle while the images load. A read is safe to repeat.
+      if (attempt === 3) throw error;
+    }
+  }
   if (allowMissing && response.status === 404) return null;
   assert(response.ok, "GitHub returned " + response.status + " for " + path);
   return response.json();
