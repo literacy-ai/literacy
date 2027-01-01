@@ -215,7 +215,7 @@ export function ViewSettings({
         />
       )}
       {sub?.kind === "sort" && <SortMenu dbId={dbId} schema={schema} view={view} anchor={sub.el} onClose={closeSub} />}
-      {sub?.kind === "group" && <GroupSettings dbId={dbId} schema={schema} view={view} rows={rows} anchor={sub.el} onClose={closeSub} canReorder={!linked} />}
+      {sub?.kind === "group" && <GroupSettings dbId={dbId} schema={schema} view={view} rows={rows} anchor={sub.el} onClose={closeSub} />}
       {sub?.kind === "recovery" && <RestoreProperties dbId={dbId} anchor={sub.el} onClose={closeSub} />}
       {sub?.kind === "editprops" && <EditProperties dbId={dbId} schema={schema} anchor={sub.el} onClose={closeSub} />}
       {sub?.kind === "tasks" && <TasksPanel dbId={dbId} schema={schema} anchor={sub.el} onClose={closeSub} />}

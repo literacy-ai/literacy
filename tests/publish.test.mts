@@ -158,12 +158,12 @@ test("databases leave out people, templates, reminders and private relations", (
       { id: "d", name: "Due", type: "date" },
     ],
     views: [{
-      id: "v", name: "T", type: "board", groupBy: "who", hiddenGroups: ["acct-ada"],
+      id: "v", name: "T", type: "board", groupBy: "who", hiddenGroups: ["acct-ada"], groupOrder: ["acct-ada", ""],
       filters: [{ propId: "who", op: "contains", value: ["acct-ada"] }, { propId: "rel", op: "contains", value: [PUBLIC, SECRET] }, { propId: "rel", op: "contains", value: SECRET as any }],
       sorts: [{ propId: "by", dir: "asc" }], hidden: ["who"], widths: { who: 100, s: 80 }, order: ["who", "s"], calcs: { who: "count_all" }, defaultTemplate: "tpl0000000000001",
       colors: [{ id: "c", filter: { propId: "who", op: "is_empty" }, color: "red", apply: "row" }],
       advanced: { op: "or", items: [{ propId: "who", op: "is_empty" }, { op: "and", items: [{ propId: "s", op: "is_not_empty" }] }] },
-      linked: { "host.block": { filters: [{ propId: "who", op: "is_empty" }], sorts: [], groupBy: "rel", hiddenGroups: [SECRET, PUBLIC, ""] } },
+      linked: { "host.block": { filters: [{ propId: "who", op: "is_empty" }], sorts: [], groupBy: "rel", hiddenGroups: [SECRET, PUBLIC, ""], groupOrder: ["", SECRET, PUBLIC] } },
     }],
     tasks: { assignee: "who" } as any,
   };
@@ -173,6 +173,7 @@ test("databases leave out people, templates, reminders and private relations", (
   const [v] = out.views;
   assert.equal(v.groupBy, undefined);
   assert.equal(v.hiddenGroups, undefined);
+  assert.equal(v.groupOrder, undefined);
   assert.deepEqual(v.filters, [{ propId: "rel", op: "contains", value: [PUBLIC] }, { propId: "rel", op: "contains", value: [] }]);
   // Private databases' ids: a stand-in of the same shape, the same each time.
   assert.equal(out.pageId, standIn(schema.pageId));
@@ -186,6 +187,7 @@ test("databases leave out people, templates, reminders and private relations", (
   assert.deepEqual(v.advanced, { op: "or", items: [{ op: "and", items: [{ propId: "s", op: "is_not_empty" }] }] });
   assert.deepEqual(v.linked!["host.block"].filters, []);
   assert.deepEqual(v.linked!["host.block"].hiddenGroups, [PUBLIC, ""]);
+  assert.deepEqual(v.linked!["host.block"].groupOrder, ["", PUBLIC]);
   assert.doesNotMatch(JSON.stringify(out), /acct-ada|tpl0000|sec0000|db0000/);
 
   const row = {

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { pageRoute, test, expect, uniq, signIn, pageErrors, modKey } from "./fixtures";
 import type { Page } from "@playwright/test";
-import { editTitle, saveRules, selectTitle } from "./dbHelpers";
+import { editTitle, saveRules, selectTitle, viewOf } from "./dbHelpers";
 
 // Like the settings and workspace specs, avoid WebKit recording the page on
 // every input. Failure screenshots are still collected.
@@ -769,14 +769,12 @@ test.describe("database board", () => {
     await expect(col("In progress").locator(".lit-db-card")).toHaveCount(2);
     await expect.poll(async () => (await rowByTitle(page, db.id, "Card from board"))?.props.status).toBe(O.doing.id);
 
-    // Reorder columns by dragging a column header.
+    // Reorder columns by dragging a column header: the view keeps its own order, the options stay.
     await col("Done").locator(".lit-db-col-head").dragTo(col("Not started").locator(".lit-db-col-head"), { targetPosition: { x: 4, y: 10 } });
     await expect(page.locator(".lit-db-col-head .lit-db-tag-text")).toHaveText(["Done", "Not started", "In progress"]);
-    await expect.poll(async () => (await rowsOf(page, db.id)).schema.properties.find((p) => p.id === "status")?.options?.map((o) => o.name)).toEqual([
-      "Done",
-      "Not started",
-      "In progress",
-    ]);
+    await saveRules(page);
+    await expect.poll(async () => (await viewOf(page, db.id, db.views.board)).groupOrder).toEqual([O.done.id, O.todo.id, O.doing.id]);
+    expect((await rowsOf(page, db.id)).schema.properties.find((p) => p.id === "status")?.options?.map((o) => o.name)).toEqual(["Not started", "In progress", "Done"]);
 
     // Add a group.
     await page.getByText("Add group").click();

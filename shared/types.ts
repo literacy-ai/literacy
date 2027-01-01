@@ -347,10 +347,15 @@ export type DatabaseView = {
   colorColumns?: boolean;
   /** Hide groups with no rows. */
   hideEmptyGroups?: boolean;
-  /** Order of groups (default "manual": the options' order; "manual_reverse" flips it; "reverse" is Z to A). */
-  groupSort?: "manual" | "manual_reverse" | "alphabetical" | "reverse";
+  /** Order of groups (default "manual": groupOrder, else the natural order; "alphabetical" is A to Z, "reverse" Z to A). */
+  groupSort?: "manual" | "alphabetical" | "reverse";
   /** Group keys that are hidden ("" is the "No ..." group). */
   hiddenGroups?: string[];
+  /**
+   * This view's manual order of groups, by key ("" is the "No ..." group), saved by dragging them.
+   * Groups it doesn't list follow in their natural order. Missing: the natural order.
+   */
+  groupOrder?: string[];
   /** How a date property groups. */
   dateGrouping?: DateGrouping;
   /** board: what each group heading counts. Missing: count all. */
@@ -375,7 +380,7 @@ export type DatabaseView = {
   linked?: Record<string, LinkedRules>;
 };
 
-export type LinkedRules = Pick<DatabaseView, "filters" | "advanced" | "sorts" | "groupBy" | "groupSort" | "hiddenGroups" | "hideEmptyGroups" | "dateGrouping">;
+export type LinkedRules = Pick<DatabaseView, "filters" | "advanced" | "sorts" | "groupBy" | "groupSort" | "hiddenGroups" | "groupOrder" | "hideEmptyGroups" | "dateGrouping">;
 
 export type DatabaseSchema = {
   pageId: string;

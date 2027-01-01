@@ -375,7 +375,7 @@ export function PropertyMenu({
             <div onMouseEnter={noSub}>
               <MenuItem icon={<DI.Group />} label={view.groupBy === prop.id ? "Remove grouping" : "Group"}
                 onClick={() => {
-                  updateView(dbId, view.id, { groupBy: view.groupBy === prop.id ? undefined : prop.id, hiddenGroups: undefined });
+                  updateView(dbId, view.id, { groupBy: view.groupBy === prop.id ? undefined : prop.id, hiddenGroups: undefined, groupOrder: undefined });
                   close();
                 }} />
             </div>

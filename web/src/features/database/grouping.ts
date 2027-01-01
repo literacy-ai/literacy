@@ -140,26 +140,30 @@ export function rowsByGroup(rows: Page[], prop: PropertyDef | undefined, view: D
   return groups;
 }
 
-/** Where the "No ..." group of a select property goes among its options in manual order. */
+/** Where the "No ..." group of a select property goes among its options in the natural order. */
 export function emptyGroupAt(prop: PropertyDef) {
   return Math.min(Math.max(prop.emptyGroupIndex ?? 0, 0), prop.options?.length ?? 0);
 }
 
 /**
- * The property change for dragging one group of a select property before or after another, in
- * manual order: the options' order and where "No ..." ("" here) goes. Null if nothing changes.
+ * A view's new group order after dragging group `id` before or after `over`, from every group in
+ * its current order. Only that view changes. Null if nothing changes.
  */
-export function moveGroup(prop: PropertyDef, id: string, over: string, after: boolean): Pick<PropertyDef, "options" | "emptyGroupIndex"> | null {
-  const options = prop.options ?? [];
-  const keys = options.map((o) => o.id);
-  keys.splice(emptyGroupAt(prop), 0, "");
+export function movedGroupOrder(groups: Group[], id: string, over: string, after: boolean): string[] | null {
+  const keys = groups.map((g) => g.key);
   if (id === over || !keys.includes(id) || !keys.includes(over)) return null;
   const rest = keys.filter((k) => k !== id);
   const at = rest.indexOf(over);
   rest.splice(after ? at + 1 : at, 0, id);
-  if (rest.every((k, i) => k === keys[i])) return null;
-  const byId = new Map(options.map((o) => [o.id, o]));
-  return { options: rest.filter((k) => k).map((k) => byId.get(k)!), emptyGroupIndex: rest.indexOf("") };
+  return rest.every((k, i) => k === keys[i]) ? null : rest;
+}
+
+/** Groups in the view's own manual order: the ones it lists, in that order, then any others in their natural order. */
+function inViewOrder(groups: Group[], order: string[] | undefined): Group[] {
+  if (!order?.length) return groups;
+  const rank = new Map(order.map((k, i) => [k, i]));
+  const listed = groups.filter((g) => rank.has(g.key)).sort((a, b) => rank.get(a.key)! - rank.get(b.key)!);
+  return [...listed, ...groups.filter((g) => !rank.has(g.key))];
 }
 
 /** Every group of the property in natural order, before hiding and sorting. Empty groups of options are included. */
@@ -206,8 +210,8 @@ export function allGroups(prop: PropertyDef, rows: Page[], view: DatabaseView, u
 }
 
 /**
- * The view's groups as shown: sorted by view.groupSort ("No ..." goes first when sorted by name and keeps
- * its place when the manual order is reversed), then split into
+ * The view's groups as shown: in the view's manual order (view.groupOrder, else the natural order), or
+ * sorted by name (view.groupSort, with "No ..." first), then split into
  * shown and hidden. Empty "No ..." groups of non-select types are left out; view.hideEmptyGroups
  * leaves out every empty group.
  */
@@ -221,11 +225,8 @@ export function viewGroups(prop: PropertyDef, rows: Page[], view: DatabaseView, 
     const rest = groups.filter((g) => g.key !== "");
     rest.sort((a, b) => dir * a.label.localeCompare(b.label, undefined, { numeric: true, sensitivity: "base" }));
     groups = first ? [first, ...rest] : rest;
-  } else if (view.groupSort === "manual_reverse") {
-    const at = groups.findIndex((g) => g.key === "");
-    const none = groups[at];
-    groups = groups.filter((g) => g.key !== "").reverse();
-    if (none) groups.splice(at, 0, none);
+  } else {
+    groups = inViewOrder(groups, view.groupOrder);
   }
   if (view.hideEmptyGroups) groups = groups.filter((g) => byGroup.has(g.key));
   const hiddenKeys = new Set(view.hiddenGroups ?? []);

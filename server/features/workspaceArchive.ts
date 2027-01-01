@@ -235,11 +235,12 @@ export class References {
     const remapRules = (view: LinkedRules) => {
       view.filters.forEach(filter);
       if (view.advanced) filter(view.advanced);
-      if (view.hiddenGroups && view.groupBy) {
-        const kind = byId.get(view.groupBy);
-        if (kind === "person" || kind === "relation")
-          view.hiddenGroups = view.hiddenGroups.map(s => !s || s === UNAVAILABLE_RELATION ? s :
-            kind === "person" ? this.person(s) : this.target(s) || UNAVAILABLE_RELATION);
+      const kind = view.groupBy ? byId.get(view.groupBy) : undefined;
+      if (kind === "person" || kind === "relation") {
+        const remapKeys = (keys: string[]) => keys.map(s => !s || s === UNAVAILABLE_RELATION ? s :
+          kind === "person" ? this.person(s) : this.target(s) || UNAVAILABLE_RELATION);
+        if (view.hiddenGroups) view.hiddenGroups = remapKeys(view.hiddenGroups);
+        if (view.groupOrder) view.groupOrder = [...new Set(remapKeys(view.groupOrder))];
       }
     };
     for (const [index, view] of views.entries()) {

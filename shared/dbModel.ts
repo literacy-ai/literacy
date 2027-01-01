@@ -1080,12 +1080,14 @@ export function cleanViewExtras(v: Record<string, any>, byId: Map<string, Proper
   if (cardPreview) out.cardPreview = cardPreview;
   const cardSize = oneOf(v.cardSize, ["small", "medium", "large"] as const);
   if (cardSize) out.cardSize = cardSize;
-  const groupSort = oneOf(v.groupSort, ["manual", "manual_reverse", "alphabetical", "reverse"] as const);
+  const groupSort = oneOf(v.groupSort, ["manual", "alphabetical", "reverse"] as const);
   if (groupSort) out.groupSort = groupSort;
-  if (Array.isArray(v.hiddenGroups)) {
-    const hg = [...new Set(v.hiddenGroups.filter((x: unknown): x is string => typeof x === "string").map((x: string) => x.slice(0, 200)))].slice(0, 500);
-    if (hg.length) out.hiddenGroups = hg;
-  }
+  const groupKeys = (a: unknown) =>
+    Array.isArray(a) ? [...new Set(a.filter((x: unknown): x is string => typeof x === "string").map((x: string) => x.slice(0, 200)))].slice(0, 500) : [];
+  const hg = groupKeys(v.hiddenGroups);
+  if (hg.length) out.hiddenGroups = hg;
+  const go = groupKeys(v.groupOrder);
+  if (go.length) out.groupOrder = go;
   const dateGrouping = oneOf(v.dateGrouping, ["relative", "day", "week", "month", "year"] as const);
   if (dateGrouping) out.dateGrouping = dateGrouping;
   if (isObj(v.groupCalc) && byId.has(v.groupCalc.propId) && CALC_FNS.includes(v.groupCalc.fn) && calcAllowed(byId.get(v.groupCalc.propId)!.type, v.groupCalc.fn))

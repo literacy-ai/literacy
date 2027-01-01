@@ -245,8 +245,8 @@ export function cleanViews(raw: unknown, props: PropertyDef[]): DatabaseView[] {
       const linked: Record<string, LinkedRules> = {};
       for (const [key, value] of Object.entries(v.linked)) {
         if (!/^[a-f0-9]{32}\.[a-f0-9]{32}$/.test(key) || !isObj(value)) continue;
-        const { advanced, groupSort, hiddenGroups, hideEmptyGroups, dateGrouping } = cleanViewExtras(value, byId);
-        linked[key] = { ...rules(value), advanced, groupSort, hiddenGroups, hideEmptyGroups, dateGrouping };
+        const { advanced, groupSort, hiddenGroups, groupOrder, hideEmptyGroups, dateGrouping } = cleanViewExtras(value, byId);
+        linked[key] = { ...rules(value), advanced, groupSort, hiddenGroups, groupOrder, hideEmptyGroups, dateGrouping };
       }
       if (Object.keys(linked).length) view.linked = linked;
     }

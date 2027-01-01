@@ -7,17 +7,16 @@ import { MenuDivider, MenuItem, Popover } from "../../components/Popover";
 import { I } from "../../components/Icons";
 import { useUsers } from "../../lib/api";
 import { TITLE_PROP_ID, type DatabaseSchema, type DatabaseView, type Page } from "../../../../shared/types";
-import { canGroupBy, isSelectType, orderedProps } from "./model";
-import { updateProperty, updateView } from "./data";
+import { canGroupBy, orderedProps } from "./model";
+import { updateView } from "./data";
 import { SubMenuItem } from "./PropertyMenu";
-import { DATE_GROUPINGS, dateGroupingOf, rowsByGroup, viewGroups, groupPropOf, isDateType, moveGroup } from "./grouping";
+import { DATE_GROUPINGS, dateGroupingOf, rowsByGroup, viewGroups, groupPropOf, isDateType, movedGroupOrder } from "./grouping";
 import { GroupLabel } from "./BoardView";
 import { useGroupTargets } from "./cells";
 import { DI, PropIcon } from "./icons";
 
 const SORTS: { id: NonNullable<DatabaseView["groupSort"]>; label: string }[] = [
   { id: "manual", label: "Manual" },
-  { id: "manual_reverse", label: "Manual, reversed" },
   { id: "alphabetical", label: "A to Z" },
   { id: "reverse", label: "Z to A" },
 ];
@@ -31,7 +30,6 @@ export function GroupSettings({
   rows,
   anchor,
   onClose,
-  canReorder = true,
 }: {
   dbId: string;
   schema: DatabaseSchema;
@@ -39,8 +37,6 @@ export function GroupSettings({
   rows: Page[];
   anchor: HTMLElement;
   onClose: () => void;
-  /** Manual order changes the property's options: not allowed from an embedded view. */
-  canReorder?: boolean;
 }) {
   const users = useUsers();
   const [sub, setSub] = useState<{ kind: "prop" | "date" | "sort"; el: HTMLElement } | null>(null);
@@ -62,8 +58,8 @@ export function GroupSettings({
   const open = (kind: "prop" | "date" | "sort") => (e: React.MouseEvent<HTMLElement>) => setSub({ kind, el: e.currentTarget });
   const candidates = orderedProps(schema, view).filter((p) => canGroupBy(p.type));
 
-  // Manual order is the property's option order, with where "No ..." goes, like dragging board columns.
-  const reorderable = !!prop && canReorder && isSelectType(prop.type) && (view.groupSort ?? "manual") === "manual";
+  // Each view keeps its own manual order of every kind of group, like dragging board columns. Nothing else changes.
+  const reorderable = !!prop && (view.groupSort ?? "manual") === "manual";
   const [drag, setDrag] = useState<GroupDrag | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const startDrag = (id: string) => (e: React.PointerEvent<HTMLElement>) => {
@@ -99,8 +95,8 @@ export function GroupSettings({
       window.removeEventListener("pointercancel", onUp);
       setDrag(null);
       if (cur.over === null || cur.over === id || ev.type === "pointercancel") return;
-      const next = moveGroup(prop, id, cur.over, cur.after);
-      if (next) updateProperty(dbId, prop.id, next);
+      const next = movedGroupOrder(groups, id, cur.over, cur.after);
+      if (next) set({ groupOrder: next });
     };
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
@@ -153,7 +149,7 @@ export function GroupSettings({
           </div>
           <div ref={listRef}>
           {groups.map((g) => {
-            const movable = reorderable && !!g.option;
+            const movable = reorderable;
             const mark = movable && drag && drag.over === g.key && drag.id !== g.key ? (drag.after ? "lit-drop-after" : "lit-drop-before") : "";
             return (
             <div
@@ -190,7 +186,7 @@ export function GroupSettings({
                 icon={<I.Trash />}
                 label="Remove grouping"
                 onClick={() => {
-                  set({ groupBy: undefined, hiddenGroups: undefined });
+                  set({ groupBy: undefined, hiddenGroups: undefined, groupOrder: undefined });
                   onClose();
                 }}
               />
@@ -208,7 +204,7 @@ export function GroupSettings({
               hint={prop?.id === p.id ? <DI.Check size={14} /> : undefined}
               onClick={() => {
                 // Hidden groups belong to the old grouping.
-                if (p.id !== prop?.id) set({ groupBy: p.id, hiddenGroups: undefined });
+                if (p.id !== prop?.id) set({ groupBy: p.id, hiddenGroups: undefined, groupOrder: undefined });
                 setSub(null);
               }}
             />
@@ -223,7 +219,7 @@ export function GroupSettings({
               label={d.label}
               hint={dateGroupingOf(view) === d.id ? <DI.Check size={14} /> : undefined}
               onClick={() => {
-                set({ dateGrouping: d.id, hiddenGroups: undefined });
+                set({ dateGrouping: d.id, hiddenGroups: undefined, groupOrder: undefined });
                 setSub(null);
               }}
             />

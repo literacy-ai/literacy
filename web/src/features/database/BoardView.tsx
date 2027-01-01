@@ -15,7 +15,7 @@ import { Avatar, CellDataProvider, CheckboxBox, Tag, useGroupTargets } from "./c
 import { CardProps, EmptyState, InlineTitleInput, LoadMoreBy, PAGE_SIZE, RowMenu, menuPoint, type ViewProps, cardSelection, useLocalRows } from "./common";
 import { createGroupProperty } from "./viewOps";
 import { SubMenuItem } from "./PropertyMenu";
-import { viewGroups, rowsByGroup, groupDefaults, groupPropOf, moveToGroup, valueForNew, type Group, moveGroup } from "./grouping";
+import { viewGroups, rowsByGroup, groupDefaults, groupPropOf, moveToGroup, valueForNew, type Group, movedGroupOrder } from "./grouping";
 import { DI, PropIcon } from "./icons";
 
 type Drag = { id: string; from: string; col: string; index: number };
@@ -61,7 +61,7 @@ export function CardPreview({ row, view, fallback, className = "" }: { row: Page
 }
 
 function Board({ dbId, schema, view, selection, rows: queryRows, newRowDefaults, newRowTemplate, onOpen, readOnly, schemaLocked }: ViewProps) {
-  // Columns of options are the property's options: reordering or adding them changes the schema.
+  // Columns of options are the property's options: adding, renaming or deleting one changes the schema.
   const fixed = readOnly || schemaLocked;
   const users = useUsers();
   const colorOf = useRowColors(view, schema);
@@ -118,8 +118,8 @@ function Board({ dbId, schema, view, selection, rows: queryRows, newRowDefaults,
   const { shown, hidden } = viewGroups(groupProp, rows, view, users, byGroup, targets);
   const unavailable = (key: string) => groupProp.type === "relation" && !!key && !targets.has(key);
   const cardsIn = (key: string) => byGroup.get(key) ?? [];
-  // Options can be reordered by dragging columns only while the groups are in manual order.
-  const canReorder = isOptions && !fixed && (view.groupSort ?? "manual") === "manual";
+  // Columns can be dragged while the groups are in manual order. The order belongs to this view only.
+  const canReorder = (view.groupSort ?? "manual") === "manual";
   const colored = view.colorColumns !== false;
 
   const drop = (to: string) => {
@@ -149,8 +149,10 @@ function Board({ dbId, schema, view, selection, rows: queryRows, newRowDefaults,
     setColDrag(null);
     // "No ..." is the column with key "": it moves like the others.
     if (!d || d.over === null || d.over === d.id) return;
-    const next = moveGroup(groupProp, d.id, d.over, d.after);
-    if (next) updateProperty(dbId, groupProp.id, next);
+    // Hidden and empty groups keep their places among the others.
+    const all = viewGroups(groupProp, rows, { ...view, hiddenGroups: [], hideEmptyGroups: false }, users, byGroup, targets).shown;
+    const next = movedGroupOrder(all, d.id, d.over, d.after);
+    if (next) updateView(dbId, view.id, { groupOrder: next });
   };
 
   const indexAt = (colEl: HTMLElement, y: number) => {
@@ -206,7 +208,7 @@ function Board({ dbId, schema, view, selection, rows: queryRows, newRowDefaults,
           // Always keep a just-added or dragged card visible.
           const cards = all.length > limit ? all.filter((r, i) => i < limit || r.id === editingId || r.id === drag?.id) : all;
           const isDropCol = !!drag && drag.col === g.key;
-          const draggableCol = canReorder && !!g.option;
+          const draggableCol = canReorder;
           const count = calcText(all);
           const canAssign = !readOnly && !unavailable(g.key);
           let k = 0;
@@ -223,7 +225,6 @@ function Board({ dbId, schema, view, selection, rows: queryRows, newRowDefaults,
                 const cd = colDragRef.current;
                 const d = dragRef.current;
                 if (cd) {
-                  if (!g.option) return;
                   e.preventDefault();
                   const r = e.currentTarget.getBoundingClientRect();
                   const after = e.clientX > r.left + r.width / 2;

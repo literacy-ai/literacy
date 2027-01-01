@@ -181,14 +181,16 @@ export function cleanSchema(s: DatabaseSchema, isPublic: (id: string) => boolean
     const items = g.items.map((i) => ("items" in i ? group(i) : filter(i))).filter((i): i is ViewFilter | FilterGroup => !!i);
     return { op: g.op === "or" ? "or" : "and", items };
   };
+  const groupKeys = (groupBy: string | undefined, keys: string[] | undefined) =>
+    !keep(groupBy) ? undefined : relationIds.has(groupBy!) ? keys?.filter((k) => k === "" || isPublic(k)) : keys;
   const rules = <T extends Partial<LinkedRules>>(v: T): T => ({
     ...v,
     filters: Array.isArray(v.filters) ? v.filters.map(filter).filter((f): f is ViewFilter => !!f) : [],
     sorts: Array.isArray(v.sorts) ? v.sorts.filter((x) => x && !removed.has(x.propId)) : [],
     groupBy: keep(v.groupBy),
     // Group keys of a person grouping are account ids, and of a relation grouping page ids.
-    hiddenGroups: !keep(v.groupBy) ? undefined
-      : relationIds.has(v.groupBy!) ? v.hiddenGroups?.filter((k) => k === "" || isPublic(k)) : v.hiddenGroups,
+    hiddenGroups: groupKeys(v.groupBy, v.hiddenGroups),
+    groupOrder: groupKeys(v.groupBy, v.groupOrder),
     advanced: group(v.advanced),
   });
   const byId = <T,>(m: Record<string, T> | undefined) => (m ? Object.fromEntries(Object.entries(m).filter(([k]) => !removed.has(k))) : undefined);

@@ -194,7 +194,7 @@ export function updateSchema(dbId: string, fn: (s: DatabaseSchema) => DatabaseSc
 
 // Each user tries filters, sorts and grouping locally until reload or an explicit save,
 // on the database page and in embedded views alike. Layout settings are saved for everyone.
-const ruleFields = ["filters", "advanced", "sorts", "groupBy", "groupSort", "hiddenGroups", "hideEmptyGroups", "dateGrouping"] as const satisfies readonly (keyof LinkedRules)[];
+const ruleFields = ["filters", "advanced", "sorts", "groupBy", "groupSort", "hiddenGroups", "groupOrder", "hideEmptyGroups", "dateGrouping"] as const satisfies readonly (keyof LinkedRules)[];
 type LocalRules = Partial<LinkedRules>;
 const ruleDefaults: Partial<Record<keyof LinkedRules, unknown>> = { groupSort: "manual", dateGrouping: "relative" };
 
@@ -212,9 +212,9 @@ function inlineView(id: string) {
 }
 
 function copyRules(r: LinkedRules): LinkedRules {
-  const { filters, advanced, sorts, groupBy, hiddenGroups, groupSort, hideEmptyGroups, dateGrouping } = r;
+  const { filters, advanced, sorts, groupBy, hiddenGroups, groupOrder, groupSort, hideEmptyGroups, dateGrouping } = r;
   // Include absent settings to clear any corresponding source settings.
-  return { filters, advanced, sorts, groupBy, hiddenGroups, groupSort, hideEmptyGroups, dateGrouping };
+  return { filters, advanced, sorts, groupBy, hiddenGroups, groupOrder, groupSort, hideEmptyGroups, dateGrouping };
 }
 
 export function linkedView(view: DatabaseView, key?: string): DatabaseView {
