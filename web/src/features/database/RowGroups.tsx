@@ -1,11 +1,12 @@
 import { createContext, useLayoutEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import { calendarZone } from "../../../../shared/calendar";
-import type { PropertyDef } from "../../../../shared/types";
+import type { Page, PropertyDef } from "../../../../shared/types";
 import { useBootstrap, useUsers } from "../../lib/api";
 import { GroupLabel } from "./BoardView";
 import { useGroupTargets } from "./cells";
 import { LoadMoreBy, type ViewProps } from "./common";
-import { groupDefaults, groupPropOf, rowsByGroup, viewGroups } from "./grouping";
+import { updateView } from "./data";
+import { groupDefaults, groupPropOf, rowsByGroup, viewGroups, type Group } from "./grouping";
 
 /** True inside grouped tables: one horizontal scrollbar under all the groups replaces each table's own. */
 export const SharedHScroll = createContext(false);
@@ -23,15 +24,18 @@ export function RowLayout({ layout: Layout, ...props }: ViewProps & { layout: Co
 
 /** Keep the table's selection, virtualization and calculations local to each section. */
 function RowGroups({ prop, layout: Layout, ...props }: ViewProps & { prop: PropertyDef; layout: ComponentType<ViewProps> }) {
-  const { rows, view, newRowDefaults } = props;
+  const { dbId, rows, view, newRowDefaults } = props;
   const users = useUsers();
   const me = useBootstrap().data?.user?.id;
   const zone = calendarZone();
   const targets = useGroupTargets(prop);
-  const { groups, byGroup } = useMemo(() => {
+  const { groups, hidden, byGroup } = useMemo(() => {
     const byGroup = rowsByGroup(rows, prop, view, targets);
-    return { groups: viewGroups(prop, rows, view, users, byGroup, targets).shown, byGroup };
+    const { shown, hidden } = viewGroups(prop, rows, view, users, byGroup, targets);
+    return { groups: shown, hidden, byGroup };
   }, [rows, prop, view, users, zone, targets]);
+  const show = (key: string) => updateView(dbId, view.id, (v) => ({ hiddenGroups: (v.hiddenGroups ?? []).filter((k) => k !== key) }));
+  const hiddenList = <HiddenGroups groups={hidden} prop={prop} byGroup={byGroup} onShow={show} />;
   const [limit, setLimit] = useState(GROUP_PAGE_SIZE);
   // Folding a section is personal. It never changes the shared view or its history.
   const [folded, setFolded] = useState(new Set<string>());
@@ -91,7 +95,12 @@ function RowGroups({ prop, layout: Layout, ...props }: ViewProps & { prop: Prope
   }, [groups, folded, limit, isTable, barWidth]);
 
   if (!groups.length) {
-    return <div className="lit-db-groups-empty">{rows.length ? "All groups are hidden" : "No groups to show"}</div>;
+    return (
+      <div className="lit-db-sections">
+        <div className="lit-db-groups-empty">{rows.length ? "All groups are hidden" : "No groups to show"}</div>
+        {hiddenList}
+      </div>
+    );
   }
   return (
     <div className="lit-db-sections" ref={root} onScrollCapture={(event) => {
@@ -129,6 +138,23 @@ function RowGroups({ prop, layout: Layout, ...props }: ViewProps & { prop: Prope
         </div>
       )}
       <LoadMoreBy hidden={groups.length - limit} by={GROUP_PAGE_SIZE} onClick={() => setLimit((n) => n + GROUP_PAGE_SIZE)} />
+      {hiddenList}
+    </div>
+  );
+}
+
+/** Hidden groups stay in sight below the others, like the board's Hidden groups column. A click shows one again. */
+function HiddenGroups({ groups, prop, byGroup, onShow }: { groups: Group[]; prop: PropertyDef; byGroup: Map<string, Page[]>; onShow: (key: string) => void }) {
+  if (!groups.length) return null;
+  return (
+    <div className="lit-db-sections-hidden" role="group" aria-label="Hidden groups">
+      <span className="lit-db-sections-hidden-title">Hidden groups</span>
+      {groups.map((g) => (
+        <button key={g.key || "__none"} type="button" className="lit-db-sections-hidden-group" data-group={g.label} title="Show group" onClick={() => onShow(g.key)}>
+          <GroupLabel group={g} prop={prop} />
+          <span className="lit-db-section-count">{byGroup.get(g.key)?.length ?? 0}</span>
+        </button>
+      ))}
     </div>
   );
 }

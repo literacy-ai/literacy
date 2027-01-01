@@ -163,3 +163,33 @@ test("grouped tables share one horizontal scrollbar, pinned to the window while 
   await expect(bars).toHaveCount(1);
   await expect(bar).toBeHidden();
 });
+
+test("hidden groups stay listed below a grouped table or list and come back with a click", async ({ user: page }) => {
+  const db = await makeDb(page);
+  const { schema } = await rowsOf(page, db.id);
+  const hide = { groupBy: "status", hiddenGroups: [O.done.id] };
+  await api(page, "PATCH", `databases/${db.id}`, {
+    views: schema.views.map((v) => (v.id === db.views.table || v.id === db.views.list ? { ...v, ...hide } : v)),
+  });
+  await openDb(page, db);
+  const hidden = page.locator(".lit-db-sections-hidden");
+  await expect(section(page, "Done")).toHaveCount(0);
+  await expect(hidden).toContainText("Hidden groups");
+  await expect(hidden.locator(".lit-db-sections-hidden-group")).toHaveText(["Done1"]);
+
+  await hidden.getByRole("button", { name: /Done/ }).click();
+  await expect(section(page, "Done")).toBeVisible();
+  await expect(hidden).toHaveCount(0);
+
+  // With every group hidden, the list is what's left to bring them back.
+  await openDb(page, db, "list");
+  await expect(hidden.locator(".lit-db-sections-hidden-group")).toHaveText(["Done1"]);
+  const menu = await groupMenu(page);
+  await menu.getByRole("button", { name: "Hide all" }).click();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".lit-db-groups-empty")).toHaveText("All groups are hidden");
+  await expect(hidden.locator(".lit-db-sections-hidden-group")).toHaveText(["Not started1", "In progress1", "Done1"]);
+  await hidden.getByRole("button", { name: /Not started/ }).click();
+  await expect(section(page, "Not started")).toBeVisible();
+});

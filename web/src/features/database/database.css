@@ -929,6 +929,36 @@
 .lit-db-section .lit-db-tfoot:not(:has(.lit-db-calc:not(.lit-db-calc-none))) {
   height: 20px;
 }
+.lit-db-sections-hidden {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin-top: 16px;
+  padding: 4px 6px;
+  color: var(--lit-text-3);
+  font-size: 13px;
+}
+.lit-db-sections-hidden-title {
+  margin-inline-end: 4px;
+}
+.lit-db-sections-hidden-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  max-width: 100%;
+  padding: 2px 6px;
+  border-radius: 6px;
+  opacity: 0.75;
+}
+.lit-db-sections-hidden-group:hover {
+  background: var(--lit-hover);
+  opacity: 1;
+}
+.lit-db-sections-hidden-group:focus-visible {
+  outline: 2px solid var(--lit-accent);
+}
 .lit-db-groups-empty {
   padding: 28px 8px;
   color: var(--lit-text-3);
