@@ -8,13 +8,14 @@ import { MenuDivider, MenuItem, Popover } from "../../components/Popover";
 import { coverStyle } from "../../components/PageView";
 import { useUsers } from "../../lib/api";
 import { rowColorClass, useRowColors } from "./colors";
-import { TITLE_PROP_ID, type CalcFn, type DatabaseSchema, type DatabaseView, type Page, type PropValue, type PropertyDef, type SelectColor } from "../../../../shared/types";
+import { TITLE_PROP_ID, type CalcFn, type DatabaseSchema, type DatabaseView, type Page, type PropValue, type PropertyDef, type SelectColor, type User } from "../../../../shared/types";
 import { between, CALC_LABEL, CALC_SHORT, calcGroups, COLOR_LABEL, COLORS, computeCalc, isSelectType, newId, orderedProps, randomColor } from "./model";
 import { addRow, updateProperty, updateRow, updateSchema, updateView } from "./data";
 import { Avatar, CellDataProvider, CheckboxBox, Tag, useGroupTargets } from "./cells";
 import { CardProps, EmptyState, InlineTitleInput, LoadMoreBy, PAGE_SIZE, RowMenu, menuPoint, type ViewProps, cardSelection, useLocalRows } from "./common";
 import { createGroupProperty } from "./viewOps";
 import { SubMenuItem } from "./PropertyMenu";
+import { GroupSettings } from "./GroupMenu";
 import { viewGroups, rowsByGroup, groupDefaults, groupPropOf, moveToGroup, valueForNew, type Group, movedGroupOrder } from "./grouping";
 import { DI, PropIcon } from "./icons";
 
@@ -181,14 +182,7 @@ function Board({ dbId, schema, view, selection, rows: queryRows, newRowDefaults,
   const setHidden = (key: string, hide: boolean) =>
     updateView(dbId, view.id, (v) => ({ hiddenGroups: hide ? [...(v.hiddenGroups ?? []).filter((k) => k !== key), key] : (v.hiddenGroups ?? []).filter((k) => k !== key) }));
 
-  const calc = view.groupCalc;
-  const calcProp = calc ? schema.properties.find((p) => p.id === calc.propId) : undefined;
-  const calcText = (cards: Page[]) => {
-    if (!calc || !calcProp || calc.fn === "count_all") return String(cards.length);
-    if (calc.fn === "none") return "";
-    const v = computeCalc(cards, calcProp, calc.fn, users);
-    return v ? `${CALC_SHORT[calc.fn]} ${v}` : "";
-  };
+  const calcText = (cards: Page[]) => groupCalcText(schema, view, cards, users);
   const openCard = (e: React.MouseEvent, r: Page) => {
     const el = menuPoint(e);
     if (el) setMenu({ row: r, rows: picked.menuRows(r), el });
@@ -407,10 +401,12 @@ function Board({ dbId, schema, view, selection, rows: queryRows, newRowDefaults,
         />
       )}
       {colMenu && menuGroup && (
-        <GroupMenu
+        <GroupActionsMenu
           key={colMenu.key}
           dbId={dbId}
+          schema={schema}
           view={view}
+          rows={rows}
           prop={groupProp}
           group={menuGroup}
           hidden={hidden.some((g) => g.key === colMenu.key)}
@@ -427,26 +423,47 @@ function Board({ dbId, schema, view, selection, rows: queryRows, newRowDefaults,
   );
 }
 
-/** A group's ••• menu: rename, hide, colors and delete for options; hide or show for others. */
-function GroupMenu({
+/** What a group heading counts (view.groupCalc): all its rows by default, nothing, or a calculation. */
+export function groupCalcText(schema: DatabaseSchema, view: DatabaseView, cards: Page[], users: User[]) {
+  const calc = view.groupCalc;
+  const calcProp = calc ? schema.properties.find((p) => p.id === calc.propId) : undefined;
+  if (!calc || !calcProp || calc.fn === "count_all") return String(cards.length);
+  if (calc.fn === "none") return "";
+  const v = computeCalc(cards, calcProp, calc.fn, users);
+  return v ? `${CALC_SHORT[calc.fn]} ${v}` : "";
+}
+
+/**
+ * A group's ••• menu, on board columns and grouped table and list sections: edit groups, hide or show,
+ * and for options (when the schema can change) rename, colors and delete.
+ */
+export function GroupActionsMenu({
   dbId,
+  schema,
+  view,
+  rows,
   prop,
   group,
   hidden,
+  canEditOption = true,
   anchor,
   onHide,
   onClose,
 }: {
   dbId: string;
+  schema: DatabaseSchema;
   view: DatabaseView;
+  rows: Page[];
   prop: PropertyDef;
   group: Group;
   hidden: boolean;
+  canEditOption?: boolean;
   anchor: HTMLElement | DOMRect;
   onHide: (hide: boolean) => void;
   onClose: () => void;
 }) {
-  const option = group.key && group.option ? group.option : null;
+  const option = canEditOption && group.key && group.option ? group.option : null;
+  const [editGroups, setEditGroups] = useState(false);
   const [name, setName] = useState(option?.name ?? "");
   const nameRef = useRef(name);
   nameRef.current = name;
@@ -463,6 +480,7 @@ function GroupMenu({
     if (option && n && n !== option.name) setOption({ name: n });
     onClose();
   };
+  if (editGroups) return <GroupSettings dbId={dbId} schema={schema} view={view} rows={rows} anchor={anchor} onClose={onClose} />;
   return (
     <Popover anchor={anchor} onClose={close} width={220}>
       {option && (
@@ -470,6 +488,11 @@ function GroupMenu({
           <input dir="auto" className="lit-input" autoFocus value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && close()} />
         </div>
       )}
+      <MenuItem icon={<DI.Group />} label="Edit groups" onClick={() => {
+        const n = nameRef.current.trim();
+        if (option && n && n !== option.name) setOption({ name: n });
+        setEditGroups(true);
+      }} />
       {hidden ? (
         <MenuItem icon={<DI.Eye />} label="Show group" onClick={() => onHide(false)} />
       ) : (
@@ -515,7 +538,7 @@ function GroupMenu({
 }
 
 /** The count next to a group heading: Count all (default), None, or a calculation of a property. */
-function GroupCalcMenu({ dbId, schema, view, anchor, onClose }: { dbId: string; schema: DatabaseSchema; view: DatabaseView; anchor: HTMLElement | DOMRect; onClose: () => void }) {
+export function GroupCalcMenu({ dbId, schema, view, anchor, onClose }: { dbId: string; schema: DatabaseSchema; view: DatabaseView; anchor: HTMLElement | DOMRect; onClose: () => void }) {
   const [sub, setSub] = useState<{ prop: PropertyDef; el: HTMLElement } | null>(null);
   const cur = view.groupCalc;
   const set = (calc: { propId: string; fn: CalcFn } | undefined) => {

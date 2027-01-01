@@ -45,7 +45,7 @@ test("tables save grouping per view, collapse independently and create rows in a
   const heading = todo.locator(".lit-db-section-heading");
   await heading.press("Enter");
   await expect(heading).toHaveAttribute("aria-expanded", "false");
-  await expect(heading.locator(".lit-db-section-count")).toHaveText("1");
+  await expect(todo.locator(".lit-db-section-count")).toHaveText("1");
   await expect(todo.locator(".lit-db-tr")).toHaveCount(0);
   await expect(section(page, "In progress")).toContainText("Beta task");
   await heading.press("Space");
@@ -192,4 +192,56 @@ test("hidden groups stay listed below a grouped table or list and come back with
   await expect(hidden.locator(".lit-db-sections-hidden-group")).toHaveText(["Not started1", "In progress1", "Done1"]);
   await hidden.getByRole("button", { name: /Not started/ }).click();
   await expect(section(page, "Not started")).toBeVisible();
+});
+
+test("a group heading's ••• menu edits, recolors and hides the group; + adds a row to it; its count can calculate", async ({ user: page }) => {
+  const db = await makeDb(page);
+  const { schema } = await rowsOf(page, db.id);
+  await api(page, "PATCH", `databases/${db.id}`, { views: schema.views.map((v) => (v.id === db.views.table ? { ...v, groupBy: "status" } : v)) });
+  await openDb(page, db);
+  const status = async () => (await rowsOf(page, db.id)).schema.properties.find((p) => p.id === "status")!.options!;
+  const todo = section(page, "Not started");
+  const more = (s: ReturnType<typeof section>) => s.locator(".lit-db-section-head").getByTitle("Hide, rename, and more");
+
+  // Rename and recolor the option from the menu.
+  await todo.locator(".lit-db-section-head").hover();
+  await more(todo).click();
+  let menu = popover(page);
+  await expect(menu.getByRole("button", { name: "Edit groups" })).toBeVisible();
+  await menu.getByRole("button", { name: "Red", exact: true }).click();
+  await expect.poll(async () => (await status()).find((o) => o.id === O.todo.id)!.color).toBe("red");
+  await more(todo).click();
+  menu = popover(page);
+  await menu.locator("input").fill("To do");
+  await menu.locator("input").press("Enter");
+  await expect.poll(async () => (await status()).find((o) => o.id === O.todo.id)!.name).toBe("To do");
+  const renamed = section(page, "To do");
+
+  // Edit groups opens the Group panel.
+  await more(renamed).click();
+  await popover(page).getByRole("button", { name: "Edit groups" }).click();
+  await expect(popover(page).getByRole("button", { name: /^Group by/ })).toContainText("Status");
+  await page.keyboard.press("Escape");
+
+  // + on a folded group opens it and starts a row there.
+  const doing = section(page, "In progress");
+  await doing.locator(".lit-db-section-heading").click();
+  await expect(doing.locator(".lit-db-tr")).toHaveCount(0);
+  await doing.locator(".lit-db-section-head").hover();
+  await doing.locator(".lit-db-section-head").getByTitle("New page").click();
+  await page.keyboard.type("Started from the heading");
+  await page.keyboard.press("Enter");
+  await expect.poll(async () => (await rowByTitle(page, db.id, "Started from the heading"))?.props.status).toBe(O.doing.id);
+  await expect(doing.locator(".lit-db-section-count")).toHaveText("2");
+
+  // The count can show a calculation instead, or nothing.
+  await doing.locator(".lit-db-section-count").click();
+  await popover(page).getByRole("button", { name: "None", exact: true }).click();
+  await expect(doing.locator(".lit-db-section-count")).toHaveText("");
+
+  // Hide group: it moves to the hidden list.
+  await more(renamed).click();
+  await popover(page).getByRole("button", { name: "Hide group" }).click();
+  await expect(renamed).toHaveCount(0);
+  await expect(page.locator(".lit-db-sections-hidden")).toContainText("To do");
 });

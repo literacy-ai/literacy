@@ -2,9 +2,10 @@ import { createContext, useLayoutEffect, useMemo, useRef, useState, type Compone
 import { calendarZone } from "../../../../shared/calendar";
 import type { Page, PropertyDef } from "../../../../shared/types";
 import { useBootstrap, useUsers } from "../../lib/api";
-import { GroupLabel } from "./BoardView";
+import { I } from "../../components/Icons";
+import { GroupActionsMenu, GroupCalcMenu, GroupLabel, groupCalcText } from "./BoardView";
 import { useGroupTargets } from "./cells";
-import { LoadMoreBy, type ViewProps } from "./common";
+import { LoadMoreBy, menuPoint, type ViewProps } from "./common";
 import { updateView } from "./data";
 import { groupDefaults, groupPropOf, rowsByGroup, viewGroups, type Group } from "./grouping";
 
@@ -24,7 +25,7 @@ export function RowLayout({ layout: Layout, ...props }: ViewProps & { layout: Co
 
 /** Keep the table's selection, virtualization and calculations local to each section. */
 function RowGroups({ prop, layout: Layout, ...props }: ViewProps & { prop: PropertyDef; layout: ComponentType<ViewProps> }) {
-  const { dbId, rows, view, newRowDefaults } = props;
+  const { dbId, schema, rows, view, newRowDefaults, readOnly, schemaLocked } = props;
   const users = useUsers();
   const me = useBootstrap().data?.user?.id;
   const zone = calendarZone();
@@ -37,6 +38,23 @@ function RowGroups({ prop, layout: Layout, ...props }: ViewProps & { prop: Prope
   const show = (key: string) => updateView(dbId, view.id, (v) => ({ hiddenGroups: (v.hiddenGroups ?? []).filter((k) => k !== key) }));
   const hiddenList = <HiddenGroups groups={hidden} prop={prop} byGroup={byGroup} onShow={show} />;
   const [limit, setLimit] = useState(GROUP_PAGE_SIZE);
+  // A group's ••• menu and its count's Calculate menu, like a board column's.
+  const [menu, setMenu] = useState<{ key: string; el: HTMLElement | DOMRect } | null>(null);
+  const [calcMenu, setCalcMenu] = useState<HTMLElement | DOMRect | null>(null);
+  const menuGroup = menu ? [...groups, ...hidden].find((g) => g.key === menu.key) : undefined;
+  const fixed = !!readOnly || !!schemaLocked;
+  // "+" on a heading starts a new row in that group, the same way as the group's own "New page" button.
+  const sectionEls = useRef(new Map<string, HTMLElement>());
+  const [pendingNew, setPendingNew] = useState<string | null>(null);
+  useLayoutEffect(() => {
+    if (pendingNew === null) return;
+    setPendingNew(null);
+    sectionEls.current.get(pendingNew)?.querySelector<HTMLElement>(".lit-db-newrow, .lit-db-list-new")?.click();
+  }, [pendingNew]);
+  const newIn = (key: string) => {
+    if (folded.has(key)) toggle(key);
+    setPendingNew(key);
+  };
   // Folding a section is personal. It never changes the shared view or its history.
   const [folded, setFolded] = useState(new Set<string>());
   const toggle = (key: string) => setFolded((current) => {
@@ -115,18 +133,41 @@ function RowGroups({ prop, layout: Layout, ...props }: ViewProps & { prop: Prope
       {groups.slice(0, limit).map((group) => {
         const items = byGroup.get(group.key) ?? [];
         const expanded = !folded.has(group.key);
+        const defaults = groupDefaults(prop, view, group.key, newRowDefaults, me);
+        const count = groupCalcText(schema, view, items, users);
         return (
-          <section key={group.key} className="lit-db-section" data-group={group.label} aria-label={group.label}>
-            <button type="button" className="lit-db-section-heading" aria-expanded={expanded} onClick={() => toggle(group.key)}>
-              <svg className="lit-db-section-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-                <path d="M4.5 13V3Q4.5 2 5.5 2.6L13 7.3Q14 8 13 8.7L5.5 13.4Q4.5 14 4.5 13Z" fill="currentColor" />
-              </svg>
-              <GroupLabel group={group} prop={prop} />
-              <span className="lit-db-section-count">{items.length}</span>
-            </button>
+          <section key={group.key} className="lit-db-section" data-group={group.label} aria-label={group.label}
+            ref={(el) => { if (el) sectionEls.current.set(group.key, el); else sectionEls.current.delete(group.key); }}>
+            <div className="lit-db-section-head" onContextMenu={(e) => {
+              const el = menuPoint(e);
+              if (el) setMenu({ key: group.key, el });
+            }}>
+              <button type="button" className="lit-db-section-heading" aria-expanded={expanded} onClick={() => toggle(group.key)}>
+                <svg className="lit-db-section-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M4.5 13V3Q4.5 2 5.5 2.6L13 7.3Q14 8 13 8.7L5.5 13.4Q4.5 14 4.5 13Z" fill="currentColor" />
+                </svg>
+                <GroupLabel group={group} prop={prop} />
+              </button>
+              {fixed ? (
+                count && <span className="lit-db-section-count">{count}</span>
+              ) : (
+                <button type="button" className="lit-db-section-count" title="Calculate" onClick={(e) => setCalcMenu(e.currentTarget)}>{count}</button>
+              )}
+              <span className="lit-db-section-tools">
+                <button type="button" className="lit-db-mini-btn" title="Hide, rename, and more" aria-label={`More for ${group.label}`}
+                  onClick={(e) => setMenu({ key: group.key, el: e.currentTarget })}>
+                  <I.Dots size={14} />
+                </button>
+                {!readOnly && defaults.allowNew !== false && (
+                  <button type="button" className="lit-db-mini-btn" title="New page" aria-label={`New page in ${group.label}`} onClick={() => newIn(group.key)}>
+                    <I.Plus size={14} />
+                  </button>
+                )}
+              </span>
+            </div>
             {expanded && (
               <SharedHScroll.Provider value={isTable}>
-                <Layout {...props} rows={items} {...groupDefaults(prop, view, group.key, newRowDefaults, me)} />
+                <Layout {...props} rows={items} {...defaults} />
               </SharedHScroll.Provider>
             )}
           </section>
@@ -139,6 +180,26 @@ function RowGroups({ prop, layout: Layout, ...props }: ViewProps & { prop: Prope
       )}
       <LoadMoreBy hidden={groups.length - limit} by={GROUP_PAGE_SIZE} onClick={() => setLimit((n) => n + GROUP_PAGE_SIZE)} />
       {hiddenList}
+      {menu && menuGroup && (
+        <GroupActionsMenu
+          key={menu.key}
+          dbId={dbId}
+          schema={schema}
+          view={view}
+          rows={rows}
+          prop={prop}
+          group={menuGroup}
+          hidden={hidden.some((g) => g.key === menu.key)}
+          canEditOption={!fixed}
+          anchor={menu.el}
+          onHide={(h) => {
+            updateView(dbId, view.id, (v) => ({ hiddenGroups: h ? [...(v.hiddenGroups ?? []).filter((k) => k !== menu.key), menu.key] : (v.hiddenGroups ?? []).filter((k) => k !== menu.key) }));
+            setMenu(null);
+          }}
+          onClose={() => setMenu(null)}
+        />
+      )}
+      {calcMenu && <GroupCalcMenu dbId={dbId} schema={schema} view={view} anchor={calcMenu} onClose={() => setCalcMenu(null)} />}
     </div>
   );
 }

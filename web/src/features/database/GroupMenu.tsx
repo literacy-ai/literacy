@@ -35,7 +35,7 @@ export function GroupSettings({
   schema: DatabaseSchema;
   view: DatabaseView;
   rows: Page[];
-  anchor: HTMLElement;
+  anchor: HTMLElement | DOMRect;
   onClose: () => void;
 }) {
   const users = useUsers();
