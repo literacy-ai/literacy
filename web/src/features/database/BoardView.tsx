@@ -11,11 +11,11 @@ import { rowColorClass, useRowColors } from "./colors";
 import { TITLE_PROP_ID, type CalcFn, type DatabaseSchema, type DatabaseView, type Page, type PropValue, type PropertyDef, type SelectColor } from "../../../../shared/types";
 import { between, CALC_LABEL, CALC_SHORT, calcGroups, COLOR_LABEL, COLORS, computeCalc, isSelectType, newId, orderedProps, randomColor } from "./model";
 import { addRow, updateProperty, updateRow, updateSchema, updateView } from "./data";
-import { Avatar, CellDataProvider, CheckboxBox, Tag, useCanReorderTargets, useGroupTargets } from "./cells";
+import { Avatar, CellDataProvider, CheckboxBox, Tag, useGroupTargets } from "./cells";
 import { CardProps, EmptyState, InlineTitleInput, LoadMoreBy, PAGE_SIZE, RowMenu, menuPoint, type ViewProps, cardSelection, useLocalRows } from "./common";
-import { createGroupProperty, reorderGroup } from "./viewOps";
+import { createGroupProperty } from "./viewOps";
 import { SubMenuItem } from "./PropertyMenu";
-import { viewGroups, rowsByGroup, groupDefaults, groupPropOf, moveToGroup, valueForNew, type Group, movableGroup } from "./grouping";
+import { viewGroups, rowsByGroup, groupDefaults, groupPropOf, moveToGroup, valueForNew, type Group, moveGroup } from "./grouping";
 import { DI, PropIcon } from "./icons";
 
 type Drag = { id: string; from: string; col: string; index: number };
@@ -68,7 +68,6 @@ function Board({ dbId, schema, view, selection, rows: queryRows, newRowDefaults,
   const [rows, addLocal] = useLocalRows(queryRows, view.sorts.length > 0);
   const groupProp = groupPropOf(schema, view);
   const targets = useGroupTargets(groupProp);
-  const canMoveTargets = useCanReorderTargets(groupProp);
   const [drag, setDrag] = useState<Drag | null>(null);
   // The drag as of the last event. State reaches handlers only after a render, and some browsers
   // (WebKit, Firefox) fire dragover and drop before that render: handlers read this instead.
@@ -119,10 +118,8 @@ function Board({ dbId, schema, view, selection, rows: queryRows, newRowDefaults,
   const { shown, hidden } = viewGroups(groupProp, rows, view, users, byGroup, targets);
   const unavailable = (key: string) => groupProp.type === "relation" && !!key && !targets.has(key);
   const cardsIn = (key: string) => byGroup.get(key) ?? [];
-  // Columns can be reordered by dragging only while the groups are in manual order. Options change the
-  // schema; related pages move in their own database, for whoever may edit it.
-  const canReorder = (view.groupSort ?? "manual") === "manual" && (isOptions ? !fixed : groupProp.type === "relation" && canMoveTargets);
-  const movable = (g: Group) => canReorder && movableGroup(g, groupProp, targets);
+  // Options can be reordered by dragging columns only while the groups are in manual order.
+  const canReorder = isOptions && !fixed && (view.groupSort ?? "manual") === "manual";
   const colored = view.colorColumns !== false;
 
   const drop = (to: string) => {
@@ -152,7 +149,8 @@ function Board({ dbId, schema, view, selection, rows: queryRows, newRowDefaults,
     setColDrag(null);
     // "No ..." is the column with key "": it moves like the others.
     if (!d || d.over === null || d.over === d.id) return;
-    reorderGroup(dbId, groupProp, targets, d.id, d.over, d.after);
+    const next = moveGroup(groupProp, d.id, d.over, d.after);
+    if (next) updateProperty(dbId, groupProp.id, next);
   };
 
   const indexAt = (colEl: HTMLElement, y: number) => {
@@ -208,7 +206,7 @@ function Board({ dbId, schema, view, selection, rows: queryRows, newRowDefaults,
           // Always keep a just-added or dragged card visible.
           const cards = all.length > limit ? all.filter((r, i) => i < limit || r.id === editingId || r.id === drag?.id) : all;
           const isDropCol = !!drag && drag.col === g.key;
-          const draggableCol = movable(g);
+          const draggableCol = canReorder && !!g.option;
           const count = calcText(all);
           const canAssign = !readOnly && !unavailable(g.key);
           let k = 0;
@@ -225,7 +223,7 @@ function Board({ dbId, schema, view, selection, rows: queryRows, newRowDefaults,
                 const cd = colDragRef.current;
                 const d = dragRef.current;
                 if (cd) {
-                  if (!movable(g)) return;
+                  if (!g.option) return;
                   e.preventDefault();
                   const r = e.currentTarget.getBoundingClientRect();
                   const after = e.clientX > r.left + r.width / 2;

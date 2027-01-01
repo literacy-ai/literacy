@@ -8,12 +8,11 @@ import { I } from "../../components/Icons";
 import { useUsers } from "../../lib/api";
 import { TITLE_PROP_ID, type DatabaseSchema, type DatabaseView, type Page } from "../../../../shared/types";
 import { canGroupBy, isSelectType, orderedProps } from "./model";
-import { updateView } from "./data";
+import { updateProperty, updateView } from "./data";
 import { SubMenuItem } from "./PropertyMenu";
-import { DATE_GROUPINGS, dateGroupingOf, rowsByGroup, viewGroups, groupPropOf, isDateType, movableGroup } from "./grouping";
+import { DATE_GROUPINGS, dateGroupingOf, rowsByGroup, viewGroups, groupPropOf, isDateType, moveGroup } from "./grouping";
 import { GroupLabel } from "./BoardView";
-import { useCanReorderTargets, useGroupTargets } from "./cells";
-import { reorderGroup } from "./viewOps";
+import { useGroupTargets } from "./cells";
 import { DI, PropIcon } from "./icons";
 
 const SORTS: { id: NonNullable<DatabaseView["groupSort"]>; label: string }[] = [
@@ -40,14 +39,13 @@ export function GroupSettings({
   rows: Page[];
   anchor: HTMLElement;
   onClose: () => void;
-  /** Manual order of a select changes the property's options: not allowed from an embedded view. */
+  /** Manual order changes the property's options: not allowed from an embedded view. */
   canReorder?: boolean;
 }) {
   const users = useUsers();
   const [sub, setSub] = useState<{ kind: "prop" | "date" | "sort"; el: HTMLElement } | null>(null);
   const prop = groupPropOf(schema, view);
   const targets = useGroupTargets(prop);
-  const canMoveTargets = useCanReorderTargets(prop);
   const set = (patch: Partial<DatabaseView>) => updateView(dbId, view.id, patch);
   const groups = useMemo(() => {
     if (!prop) return [];
@@ -65,9 +63,7 @@ export function GroupSettings({
   const candidates = orderedProps(schema, view).filter((p) => canGroupBy(p.type));
 
   // Manual order is the property's option order, with where "No ..." goes, like dragging board columns.
-  // Relation groups follow the related database's rows, which its editors can reorder from here too.
-  const reorderable = !!prop && (view.groupSort ?? "manual") === "manual" &&
-    (isSelectType(prop.type) ? !!canReorder : prop.type === "relation" && canMoveTargets);
+  const reorderable = !!prop && canReorder && isSelectType(prop.type) && (view.groupSort ?? "manual") === "manual";
   const [drag, setDrag] = useState<GroupDrag | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const startDrag = (id: string) => (e: React.PointerEvent<HTMLElement>) => {
@@ -103,7 +99,8 @@ export function GroupSettings({
       window.removeEventListener("pointercancel", onUp);
       setDrag(null);
       if (cur.over === null || cur.over === id || ev.type === "pointercancel") return;
-      reorderGroup(dbId, prop, targets, id, cur.over, cur.after);
+      const next = moveGroup(prop, id, cur.over, cur.after);
+      if (next) updateProperty(dbId, prop.id, next);
     };
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
@@ -156,7 +153,7 @@ export function GroupSettings({
           </div>
           <div ref={listRef}>
           {groups.map((g) => {
-            const movable = reorderable && movableGroup(g, prop, targets);
+            const movable = reorderable && !!g.option;
             const mark = movable && drag && drag.over === g.key && drag.id !== g.key ? (drag.after ? "lit-drop-after" : "lit-drop-before") : "";
             return (
             <div

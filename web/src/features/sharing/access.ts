@@ -32,7 +32,7 @@ export function useAccessQuery(pageId: string, known?: AccessLevel) {
   return useQuery({
     queryKey: accessKey(pageId),
     queryFn: () => api<{ level: AccessLevel }>(`pages/${pageId}/access`).then((r) => r.level),
-    enabled: !known && !!pageId,
+    enabled: !known,
     staleTime: 30_000,
   });
 }

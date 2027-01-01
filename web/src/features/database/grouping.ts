@@ -13,7 +13,7 @@ import {
   type SelectOption,
   type User,
 } from "../../../../shared/types";
-import { between, canGroupBy, formatNumber, getValue, isReadOnly, isSelectType, keepReminder, parseDate, toISODate, UNAVAILABLE_RELATION } from "./model";
+import { canGroupBy, formatNumber, getValue, isReadOnly, isSelectType, keepReminder, parseDate, toISODate, UNAVAILABLE_RELATION } from "./model";
 
 type Targets = ReadonlyMap<string, Page>;
 
@@ -162,26 +162,6 @@ export function moveGroup(prop: PropertyDef, id: string, over: string, after: bo
   return { options: rest.filter((k) => k).map((k) => byId.get(k)!), emptyGroupIndex: rest.indexOf("") };
 }
 
-/** Whether a group can be dragged while the order is manual: an option, or a related page that can be reordered. */
-export function movableGroup(g: Group, prop: PropertyDef, targets?: Targets): boolean {
-  if (isSelectType(prop.type)) return !!g.option;
-  return prop.type === "relation" && !!g.key && !!targets?.has(g.key);
-}
-
-/**
- * Relation groups in manual order follow the related rows' order, shared by every view of their
- * database. The position that puts page `id` right before or after `over` there. Null if nothing changes.
- */
-export function relationGroupPosition(targets: Targets, id: string, over: string, after: boolean): number | null {
-  const moved = targets.get(id);
-  const rest = [...targets.values()].filter((r) => r.id !== id).sort((a, b) => a.position - b.position);
-  const at = rest.findIndex((r) => r.id === over);
-  if (!moved || at < 0) return null;
-  const i = after ? at + 1 : at;
-  const position = between(rest[i - 1]?.position, rest[i]?.position);
-  return position === moved.position ? null : position;
-}
-
 /** Every group of the property in natural order, before hiding and sorting. Empty groups of options are included. */
 export function allGroups(prop: PropertyDef, rows: Page[], view: DatabaseView, users: User[], targets?: Targets): Group[] {
   const none: Group = { key: "", label: `No ${prop.name}`, color: "default", order: -Infinity };
@@ -204,8 +184,7 @@ export function allGroups(prop: PropertyDef, rows: Page[], view: DatabaseView, u
       if (prop.type === "relation") {
         const page = targets?.get(k);
         const label = page ? page.title || "Untitled" : "Unavailable page";
-        // Related pages keep the order of their own database's rows; pages the user can't see go last.
-        seen.set(k, { key: k, label, color: "default", order: page ? page.position : Infinity });
+        seen.set(k, { key: k, label, color: "default", order: label.toLowerCase() });
       } else if (isPersonType(prop)) {
         const u = users.find((x) => x.id === k);
         seen.set(k, { key: k, label: u?.name ?? "Unknown", color: "default", user: u, order: u?.name.toLowerCase() ?? k });
