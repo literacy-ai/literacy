@@ -24,9 +24,19 @@ export async function makeDiskImage(arch, publisher) {
     execFileSync("/bin/chmod", ["-R", "a+rX,go-w", join(contents, bundle)]);
     await symlink("/Applications", join(contents, "Applications"));
 
-    hdiutil("create", "-volname", "Literacy", "-srcfolder", contents,
-      "-fs", "HFS+",
-      "-anyowners", "-nospotlight", "-format", "UDZO", image);
+    // Hosted Intel Macs sometimes stall here for over ten minutes. One more try usually finishes in two.
+    for (let attempt = 1; ; attempt++) {
+      try {
+        hdiutil("create", "-volname", "Literacy", "-srcfolder", contents,
+          "-fs", "HFS+",
+          "-anyowners", "-nospotlight", "-format", "UDZO", image);
+        break;
+      } catch (e) {
+        if (attempt > 1 || e?.code !== "ETIMEDOUT") throw e;
+        console.warn("hdiutil create timed out. Trying once more.");
+        await rm(image, { force: true });
+      }
+    }
     if (publisher) {
       // The app in the update ZIP has already been notarized by electron-builder.
       // The disk image is a separate download and needs its own ticket.
