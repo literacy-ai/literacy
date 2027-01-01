@@ -58,6 +58,7 @@ import {
   statusGroupOf,
   toISODate,
 } from "./model";
+import { atLeast, useAccess } from "../sharing/access";
 import { databaseQuery, undoGroup, updateProperty, updateRow, useDatabase, type DbData } from "./data";
 import { DI } from "./icons";
 import { Dropdown } from "./Dropdown";
@@ -171,6 +172,11 @@ export function useRelationRows(prop?: PropertyDef) {
 /** Group labels follow exactly the same access checks and live updates as relation cells. */
 export function useGroupTargets(prop?: PropertyDef) {
   return rowIndex(useRelationRows(prop));
+}
+
+/** Whether the user may reorder the related database's rows, which is what reorders relation groups. */
+export function useCanReorderTargets(prop?: PropertyDef) {
+  return atLeast(useAccess(prop?.type === "relation" ? prop.relationDatabaseId ?? "" : ""), "edit");
 }
 
 // Rows by id, built once per rows array: relation chips look up their page in it.

@@ -42,7 +42,7 @@ test("the Group panel reorders groups by dragging while the order is manual", as
 
   // Sorted groups have no manual order to drag.
   await menu.getByRole("button", { name: /^Sort/ }).click();
-  await popover(page).getByRole("button", { name: "Alphabetical", exact: true }).click();
+  await popover(page).getByRole("button", { name: "A to Z", exact: true }).click();
   await expect(menu.locator(".lit-db-groupset-row .lit-db-vis-handle")).toHaveCount(0);
 });
 
@@ -76,6 +76,41 @@ test("the \"No ...\" group moves like the others, in the Group panel and as a bo
   await expect.poll(columns).toEqual(["Low", "No Priority", "High"]);
   const again = await groupMenu(page);
   await again.getByRole("button", { name: /^Sort/ }).click();
-  await popover(page).getByRole("button", { name: "Alphabetical", exact: true }).click();
+  await popover(page).getByRole("button", { name: "A to Z", exact: true }).click();
   await expect.poll(columns).toEqual(["No Priority", "High", "Low"]);
+});
+
+test("relation groups follow the related database's order, and dragging them reorders it", async ({ user: page }) => {
+  const projects = await makeDb(page);
+  const tasks = await makeDb(page, { relationTo: projects.id });
+  const [alpha, beta, gamma] = projects.rows;
+  for (const [t, p] of [[tasks.rows[0], gamma], [tasks.rows[1], alpha], [tasks.rows[2], beta]] as const) {
+    await api(page, "PATCH", `pages/${t.id}`, { props: { related: [p.id] } });
+  }
+  const { schema } = await rowsOf(page, tasks.id);
+  await api(page, "PATCH", `databases/${tasks.id}`, { views: schema.views.map((v) => (v.id === "v_board" ? { ...v, groupBy: "related" } : v)) });
+  await openDb(page, tasks, "board");
+  const columns = () => page.locator(".lit-db-col[data-group]").evaluateAll((list) => list.map((c) => c.getAttribute("data-group")));
+  const projectOrder = async () => (await rowsOf(page, projects.id)).rows.toSorted((a, b) => a.position - b.position).map((r) => r.title);
+
+  // Manual order is the Projects database's row order, not the titles. "No Related" stays first and can't move.
+  await expect.poll(columns).toEqual(["No Related", "Alpha task", "Beta task", "Gamma task"]);
+  await expect(page.locator('.lit-db-col[data-group="Gamma task"] .lit-db-col-head')).toHaveAttribute("draggable", "true");
+  await expect(page.locator('.lit-db-col[data-group="No Related"] .lit-db-col-head')).toHaveAttribute("draggable", "false");
+
+  const menu = await groupMenu(page);
+  const groupRow = (name: string) => menu.locator(`.lit-db-groupset-row[data-group="${name}"]`);
+  await expect(menu.locator(".lit-db-groupset-row .lit-db-vis-handle")).toHaveCount(3);
+  await dragTo(page, groupRow("Gamma task").getByLabel("Reorder Gamma task"), groupRow("Alpha task"), "above");
+  await expect.poll(projectOrder).toEqual(["Gamma task", "Alpha task", "Beta task"]);
+  await expect.poll(columns).toEqual(["No Related", "Gamma task", "Alpha task", "Beta task"]);
+
+  // Kept after a reload; reversed in a view that asks for it, with nothing to drag there.
+  await page.reload();
+  await expect.poll(columns).toEqual(["No Related", "Gamma task", "Alpha task", "Beta task"]);
+  const again = await groupMenu(page);
+  await again.getByRole("button", { name: /^Sort/ }).click();
+  await popover(page).getByRole("button", { name: "Manual, reversed", exact: true }).click();
+  await expect.poll(columns).toEqual(["No Related", "Beta task", "Alpha task", "Gamma task"]);
+  await expect(again.locator(".lit-db-groupset-row .lit-db-vis-handle")).toHaveCount(0);
 });
