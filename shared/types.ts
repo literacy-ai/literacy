@@ -347,8 +347,8 @@ export type DatabaseView = {
   colorColumns?: boolean;
   /** Hide groups with no rows. */
   hideEmptyGroups?: boolean;
-  /** Order of groups (default "manual": the options' order). */
-  groupSort?: "manual" | "alphabetical" | "reverse";
+  /** Order of groups (default "manual": the options' order; "manual_reverse" flips it; "reverse" is Z to A). */
+  groupSort?: "manual" | "manual_reverse" | "alphabetical" | "reverse";
   /** Group keys that are hidden ("" is the "No ..." group). */
   hiddenGroups?: string[];
   /** How a date property groups. */

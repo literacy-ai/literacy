@@ -17,8 +17,9 @@ import { DI, PropIcon } from "./icons";
 
 const SORTS: { id: NonNullable<DatabaseView["groupSort"]>; label: string }[] = [
   { id: "manual", label: "Manual" },
-  { id: "alphabetical", label: "Alphabetical" },
-  { id: "reverse", label: "Reverse alphabetical" },
+  { id: "manual_reverse", label: "Manual, reversed" },
+  { id: "alphabetical", label: "A to Z" },
+  { id: "reverse", label: "Z to A" },
 ];
 
 type GroupDrag = { id: string; over: string | null; after: boolean };

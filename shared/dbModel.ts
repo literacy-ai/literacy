@@ -1080,7 +1080,7 @@ export function cleanViewExtras(v: Record<string, any>, byId: Map<string, Proper
   if (cardPreview) out.cardPreview = cardPreview;
   const cardSize = oneOf(v.cardSize, ["small", "medium", "large"] as const);
   if (cardSize) out.cardSize = cardSize;
-  const groupSort = oneOf(v.groupSort, ["manual", "alphabetical", "reverse"] as const);
+  const groupSort = oneOf(v.groupSort, ["manual", "manual_reverse", "alphabetical", "reverse"] as const);
   if (groupSort) out.groupSort = groupSort;
   if (Array.isArray(v.hiddenGroups)) {
     const hg = [...new Set(v.hiddenGroups.filter((x: unknown): x is string => typeof x === "string").map((x: string) => x.slice(0, 200)))].slice(0, 500);

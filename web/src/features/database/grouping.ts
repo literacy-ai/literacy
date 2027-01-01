@@ -206,7 +206,8 @@ export function allGroups(prop: PropertyDef, rows: Page[], view: DatabaseView, u
 }
 
 /**
- * The view's groups as shown: sorted by view.groupSort ("No ..." goes first when sorted by name), then split into
+ * The view's groups as shown: sorted by view.groupSort ("No ..." goes first when sorted by name and keeps
+ * its place when the manual order is reversed), then split into
  * shown and hidden. Empty "No ..." groups of non-select types are left out; view.hideEmptyGroups
  * leaves out every empty group.
  */
@@ -220,6 +221,11 @@ export function viewGroups(prop: PropertyDef, rows: Page[], view: DatabaseView, 
     const rest = groups.filter((g) => g.key !== "");
     rest.sort((a, b) => dir * a.label.localeCompare(b.label, undefined, { numeric: true, sensitivity: "base" }));
     groups = first ? [first, ...rest] : rest;
+  } else if (view.groupSort === "manual_reverse") {
+    const at = groups.findIndex((g) => g.key === "");
+    const none = groups[at];
+    groups = groups.filter((g) => g.key !== "").reverse();
+    if (none) groups.splice(at, 0, none);
   }
   if (view.hideEmptyGroups) groups = groups.filter((g) => byGroup.has(g.key));
   const hiddenKeys = new Set(view.hiddenGroups ?? []);
