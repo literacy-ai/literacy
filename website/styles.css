@@ -670,6 +670,21 @@ section {
   width: 960px;
   max-width: none;
 }
+/* The screenshot runs off the window's right edge: fade it into the page there so the
+   cut reads as deliberate. */
+.row.bleed {
+  position: relative;
+}
+.row.bleed::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: calc(50% - 50vw);
+  width: min(240px, 18vw);
+  background: linear-gradient(to right, transparent, var(--bg));
+  pointer-events: none;
+}
 
 /* The app fills the space between each phone's status bar and home indicator. */
 .phones {
@@ -1543,6 +1558,9 @@ p.pending-badge {
   }
   .bleed-media .frame {
     width: 100%;
+  }
+  .row.bleed::after {
+    display: none;
   }
   .wide-head,
   .duo {
