@@ -935,7 +935,8 @@ test.describe("sharing: read-only databases", () => {
     await expect(card).toBeVisible();
     for (const sel of [".lit-db-col-new", ".lit-db-col-add", ".lit-db-col-ghost"]) await expect(board.locator(sel), sel).toHaveCount(0);
     await expect(card).toHaveAttribute("draggable", "false");
-    await expect(board.locator(".lit-db-col-head").first()).toHaveAttribute("draggable", "false");
+    // Columns still drag: like hidden groups, the group order is the viewer's own until saved.
+    await expect(board.locator(".lit-db-col-head").first()).toHaveAttribute("draggable", "true");
     await card.hover();
     await card.locator(".lit-db-card-more").click();
     const menu = bob.page.locator(".lit-popover").last();
