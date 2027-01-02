@@ -610,12 +610,15 @@ function PickerHead({
   setQuery,
   placeholder,
   onKeyDown,
+  onRemoveLast,
 }: {
   chips: ReactNode;
   query: string;
   setQuery: (s: string) => void;
   placeholder: string;
   onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
+  /** Backspace in the empty search box removes the last chip. */
+  onRemoveLast?: () => void;
 }) {
   const ref = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -636,7 +639,13 @@ function PickerHead({
         value={query}
         placeholder={chips ? "" : placeholder}
         onChange={(e) => setQuery(e.target.value)}
-        onKeyDown={onKeyDown}
+        onKeyDown={(e) => {
+          onKeyDown?.(e);
+          if (!e.nativeEvent.isComposing && e.key === "Backspace" && !query && chips && onRemoveLast) {
+            e.preventDefault();
+            onRemoveLast();
+          }
+        }}
       />
     </div>
   );
@@ -743,12 +752,8 @@ export function SelectPicker({
           keys.reset();
         }}
         placeholder="Search for an option..."
-        onKeyDown={(e) => {
-          keys.navigate(e, (i) => matches[i] ? pick(matches[i]) : create());
-          if (!e.nativeEvent.isComposing && e.key === "Backspace" && !q && selected.length) {
-            remove(selected[selected.length - 1].id);
-          }
-        }}
+        onKeyDown={(e) => keys.navigate(e, (i) => matches[i] ? pick(matches[i]) : create())}
+        onRemoveLast={() => selected.length && remove(selected[selected.length - 1].id)}
       />
       {(!grouped || !options.length) && (
         <div className="lit-db-picklabel">{options.length || canCreate ? "Select an option or create one" : "Type to create an option"}</div>
@@ -1478,6 +1483,7 @@ export function PersonPicker({ limitOne, value, onChange, initialQuery }: { limi
         }}
         placeholder="Search for a person..."
         onKeyDown={(e) => keys.navigate(e, (i) => toggle(matches[i].id))}
+        onRemoveLast={() => value.length && onChange(value.slice(0, -1))}
       />
       <div className="lit-db-picklabel">{limitOne ? "Select one person" : "Select as many as you like"}</div>
       <div className="lit-db-picklist" ref={keys.list}>

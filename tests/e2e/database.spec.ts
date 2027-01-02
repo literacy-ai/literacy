@@ -1269,3 +1269,28 @@ test.describe("database live rows", () => {
     await done(a, b);
   });
 });
+
+test("Backspace in an empty picker search removes the last chosen person or tag", async ({ user: page }) => {
+  const db = await makeDb(page, { rows: 1 });
+  const me = (await (await page.request.get("/auth/me")).json()).user as { id: string };
+  const T = db.rows[0].title;
+  await api(page, "PATCH", `pages/${db.rows[0].id}`, { props: { owner: [me.id] } });
+  await openDb(page, db);
+  const propsOf = async () => (await rowByTitle(page, db.id, T))!.props;
+
+  await cell(page, T, "owner").click();
+  const people = popover(page);
+  await expect(people.locator(".lit-db-pickhead .lit-db-person")).toHaveCount(1);
+  await people.locator(".lit-db-pickinput").type("x");
+  await page.keyboard.press("Backspace"); // the typed "x" only
+  await expect(people.locator(".lit-db-pickhead .lit-db-person")).toHaveCount(1);
+  await page.keyboard.press("Backspace");
+  await expect(people.locator(".lit-db-pickhead .lit-db-person")).toHaveCount(0);
+  await expect.poll(async () => (await propsOf()).owner ?? []).toEqual([]);
+  await page.keyboard.press("Escape");
+
+  await cell(page, T, "tags").click();
+  await expect(popover(page).locator(".lit-db-pickhead .lit-db-tag")).toHaveCount(1);
+  await page.keyboard.press("Backspace");
+  await expect.poll(async () => (await propsOf()).tags ?? []).toEqual([]);
+});
