@@ -1,11 +1,25 @@
 // Feeds page titles/icons to editor links (mentions and sub-page blocks).
 import { setPageResolver, notifyPageInfoChanged } from "../../../shared/schema";
 import { api, keys, queryClient, treeNode, type Bootstrap } from "./api";
+import type { EventMessage } from "../../../shared/types";
 
 type Info = { title: string; icon: string | null; exists: boolean };
 const extra = new Map<string, Info>();
 const pending = new Set<string>();
 let timer: number | undefined;
+
+const same = (a: Info | undefined, b: Info) => !!a && a.title === b.title && a.icon === b.icon && a.exists === b.exists;
+
+/** Stores new info and repaints links only when something they show changed. */
+function apply(infos: Iterable<[string, Info]>) {
+  let changed = false;
+  for (const [id, info] of infos) {
+    if (same(extra.get(id), info)) continue;
+    extra.set(id, info);
+    changed = true;
+  }
+  if (changed) notifyPageInfoChanged();
+}
 
 function fromTree(id: string): Info | undefined {
   const n = treeNode(id);
@@ -17,16 +31,18 @@ export function knownPageTitle(id: string) {
   return info?.exists ? info.title : undefined;
 }
 
-function request(id: string) {
-  if (pending.has(id)) return;
-  pending.add(id);
+/** Looks pages up in one batch. Links keep what they show until the answer comes. */
+function request(...ids: string[]) {
+  const fresh = ids.filter((id) => !pending.has(id));
+  if (!fresh.length) return;
+  fresh.forEach((id) => pending.add(id));
   clearTimeout(timer);
   timer = window.setTimeout(async () => {
     const ids = [...pending];
     pending.clear();
+    // The server answers for every id (exists: false when out of reach), so new pages repaint.
     const res = await api<Record<string, Info>>("pages/info", { body: { ids } }).catch(() => ({}));
-    for (const [k, v] of Object.entries(res)) extra.set(k, v);
-    notifyPageInfoChanged();
+    apply(Object.entries(res));
   }, 30);
 }
 
@@ -55,8 +71,23 @@ export function installPageResolver() {
       }
     }
   });
-  window.addEventListener("literacy:event", () => {
-    extra.clear();
-    notifyPageInfoChanged();
+  // Live changes update these titles in place. Clearing them made every link to a row show
+  // "Untitled" until it was looked up again, on each edit anywhere in the workspace.
+  window.addEventListener("literacy:event", (e) => {
+    const msg = (e as CustomEvent<EventMessage>).detail;
+    switch (msg.type) {
+      case "rows":
+        apply(msg.rows.filter((r) => extra.has(r.id)).map((r) => [r.id, { title: r.title, icon: r.icon ?? null, exists: !r.deletedAt }]));
+        break;
+      case "page":
+      case "database":
+        if (extra.has(msg.id)) request(msg.id);
+        break;
+      case "tree":
+      case "access":
+        // Moved, restored, deleted or shared differently: pages can come into or out of reach.
+        request(...extra.keys());
+        break;
+    }
   });
 }
