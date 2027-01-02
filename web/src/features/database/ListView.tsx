@@ -1,6 +1,6 @@
 // List and gallery layouts.
-import { useRef, useState } from "react";
-import { RowLayout } from "./RowGroups";
+import { useContext, useEffect, useRef, useState } from "react";
+import { RowLayout, RowSection } from "./RowGroups";
 import { I, PageIcon } from "../../components/Icons";
 import { toast } from "../../components/Toast";
 import { TITLE_PROP_ID, type Page, type PropValue } from "../../../../shared/types";
@@ -13,7 +13,8 @@ import { DI } from "./icons";
 import { cellColorClass, rowColorClass, useRowColors } from "./colors";
 
 
-type Drop = { id: string; over: string | null; after: boolean };
+/** `foreign`: an item dragged in from another group of a grouped list. */
+type Drop = { id: string; over: string | null; after: boolean; foreign?: boolean };
 
 /**
  * Drag items to reorder them (writes positions). Blocked while the view is sorted, like the table.
@@ -27,6 +28,11 @@ function useReorder(dbId: string, rows: Page[], sorted: boolean, horizontal = fa
     ref.current = d;
     setDragState(d);
   };
+  const section = useContext(RowSection);
+  useEffect(() => section?.onLeave(() => {
+    const d = ref.current;
+    if (d) set(d.foreign ? null : { ...d, over: null });
+  }), [section]);
   const sideOf = (e: React.DragEvent, el: HTMLElement) => {
     const r = el.getBoundingClientRect();
     return horizontal ? e.clientX > r.left + r.width / 2 : e.clientY > r.top + r.height / 2;
@@ -34,7 +40,8 @@ function useReorder(dbId: string, rows: Page[], sorted: boolean, horizontal = fa
   return {
     drag,
     start: (row: Page, e: React.DragEvent, image?: HTMLElement | null) => {
-      if (sorted) {
+      // Sorted: items keep their order, but in a grouped list they can still change group.
+      if (sorted && !section?.canMove) {
         e.preventDefault();
         toast("Remove sorts to reorder by dragging");
         return;
@@ -44,15 +51,26 @@ function useReorder(dbId: string, rows: Page[], sorted: boolean, horizontal = fa
       e.dataTransfer.setData("text/plain", row.id);
       if (image) e.dataTransfer.setDragImage(image, 40, 16);
       set({ id: row.id, over: null, after: false });
+      section?.start(row.id);
     },
-    end: () => set(null),
+    end: () => {
+      set(null);
+      section?.end();
+    },
     over: (row: Page, e: React.DragEvent<HTMLElement>) => {
-      const d = ref.current;
-      if (!d) return;
+      let d = ref.current;
+      if (!d) {
+        const id = section?.incoming();
+        if (!id) return;
+        d = { id, over: null, after: false, foreign: true };
+      }
       e.preventDefault();
       e.dataTransfer.dropEffect = "move";
       const after = sideOf(e, e.currentTarget);
-      if (d.over !== row.id || d.after !== after) set({ ...d, over: row.id, after });
+      if (d.over !== row.id || d.after !== after) {
+        set({ ...d, over: row.id, after });
+        section?.hover();
+      }
     },
     drop: (row: Page, e: React.DragEvent<HTMLElement>) => {
       const d = ref.current;
@@ -65,6 +83,9 @@ function useReorder(dbId: string, rows: Page[], sorted: boolean, horizontal = fa
       const i = list.findIndex((r) => r.id === row.id);
       const idx = after ? i + 1 : i;
       const position = between(list[idx - 1]?.position, list[idx]?.position);
+      // From another group: its value changes to this group's.
+      if (d.foreign) return section?.drop(position);
+      if (sorted) return toast("Remove sorts to reorder by dragging");
       updateRow(dbId, d.id, { position });
     },
     cls: (row: Page) => (drag?.id === row.id ? "lit-dragging" : drag?.over === row.id && drag.id !== row.id ? (drag.after ? "lit-drop-after" : "lit-drop-before") : ""),

@@ -1,4 +1,4 @@
-import { createContext, useLayoutEffect, useMemo, useRef, useState, type ComponentType } from "react";
+import { createContext, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type DragEvent } from "react";
 import { calendarZone } from "../../../../shared/calendar";
 import type { Page, PropertyDef } from "../../../../shared/types";
 import { useBootstrap, useUsers } from "../../lib/api";
@@ -6,11 +6,32 @@ import { I } from "../../components/Icons";
 import { GroupActionsMenu, GroupCalcMenu, GroupLabel, groupCalcText } from "./BoardView";
 import { useGroupTargets } from "./cells";
 import { LoadMoreBy, menuPoint, type ViewProps } from "./common";
-import { updateView } from "./data";
-import { groupDefaults, groupPropOf, rowsByGroup, viewGroups, type Group } from "./grouping";
+import { updateRow, updateView } from "./data";
+import { canSetGroup, groupDefaults, groupPropOf, moveToGroup, rowsByGroup, viewGroups, type Group } from "./grouping";
+import { between, UNAVAILABLE_RELATION } from "./model";
 
 /** True inside grouped tables: one horizontal scrollbar under all the groups replaces each table's own. */
 export const SharedHScroll = createContext(false);
+
+/**
+ * One group of a grouped table or list, so a row dragged out of one group can be dropped in another.
+ * Dropping it there changes its value the way the board does when a card changes columns.
+ */
+export type RowSectionDrag = {
+  /** Rows can change group by dragging (not read-only, and the value can be set). */
+  canMove: boolean;
+  start: (id: string) => void;
+  end: () => void;
+  /** The row being dragged in from another group when this group can take it, else null. */
+  incoming: () => string | null;
+  /** Moves the dragged row into this group, at the position when given (ignored while sorted). */
+  drop: (position?: number) => void;
+  /** This group shows the drop marker now, so the others clear theirs. */
+  hover: () => void;
+  /** Called when another group takes the drop marker, or the drag ends. */
+  onLeave: (fn: () => void) => () => void;
+};
+export const RowSection = createContext<RowSectionDrag | null>(null);
 
 // A property such as Title can produce thousands of distinct groups.
 const GROUP_PAGE_SIZE = 25;
@@ -35,6 +56,82 @@ function RowGroups({ prop, layout: Layout, ...props }: ViewProps & { prop: Prope
     const { shown, hidden } = viewGroups(prop, rows, view, users, byGroup, targets);
     return { groups: shown, hidden, byGroup };
   }, [rows, prop, view, users, zone, targets]);
+  // Dragging rows between groups.
+  const dragging = useRef<{ id: string; from: string } | null>(null);
+  const leaving = useRef(new Map<string, Set<() => void>>());
+  const [dropKey, setDropKey] = useState<string | null>(null);
+  const canMove = !readOnly && canSetGroup(prop, view);
+  const leaveAll = (except?: string) => {
+    for (const [k, fns] of leaving.current) if (k !== except) fns.forEach((fn) => fn());
+  };
+  const incoming = (key: string) => {
+    const d = dragging.current;
+    return d && canMove && d.from !== key && d.from !== UNAVAILABLE_RELATION && key !== UNAVAILABLE_RELATION ? d.id : null;
+  };
+  const moveInto = (to: string, position?: number) => {
+    const d = dragging.current;
+    const allowed = incoming(to) !== null;
+    dragging.current = null;
+    setDropKey(null);
+    leaveAll();
+    if (!d || !allowed) return;
+    const row = rows.find((r) => r.id === d.id);
+    if (!row || row.locked || !(byGroup.get(d.from) ?? []).includes(row)) return;
+    const change = moveToGroup(row, prop, view, d.from, to);
+    if (!change) return;
+    updateRow(dbId, row.id, position === undefined || view.sorts.length ? change : { ...change, position });
+  };
+  const sectionDrag = useMemo(() => new Map<string, RowSectionDrag>(), []);
+  const dragFor = (key: string): RowSectionDrag => {
+    let s = sectionDrag.get(key);
+    if (!s) {
+      s = {
+        canMove: false,
+        start: (id) => { dragging.current = { id, from: key }; },
+        end: () => {
+          dragging.current = null;
+          setDropKey(null);
+          leaveAll();
+        },
+        incoming: () => latest.current.incoming(key),
+        drop: (position) => latest.current.moveInto(key, position),
+        hover: () => {
+          setDropKey(null);
+          leaveAll(key);
+        },
+        onLeave: (fn) => {
+          const fns = leaving.current.get(key) ?? new Set();
+          leaving.current.set(key, fns.add(fn));
+          return () => void fns.delete(fn);
+        },
+      };
+      sectionDrag.set(key, s);
+    }
+    s.canMove = canMove;
+    return s;
+  };
+  const latest = useRef({ incoming, moveInto });
+  latest.current = { incoming, moveInto };
+  /** A drop on a group's heading, an empty group or any space that isn't a row: the end of the group. */
+  const sectionDragOver = (key: string) => (e: DragEvent) => {
+    if (e.defaultPrevented) {
+      if (dropKey === key) setDropKey(null);
+      return;
+    }
+    if (!incoming(key)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+    if (dropKey !== key) {
+      leaveAll();
+      setDropKey(key);
+    }
+  };
+  const sectionDrop = (key: string) => (e: DragEvent) => {
+    if (e.defaultPrevented || !incoming(key)) return;
+    e.preventDefault();
+    const last = (byGroup.get(key) ?? []).at(-1);
+    moveInto(key, between(last?.position, undefined));
+  };
   const show = (key: string) => updateView(dbId, view.id, (v) => ({ hiddenGroups: (v.hiddenGroups ?? []).filter((k) => k !== key) }));
   const hiddenList = <HiddenGroups groups={hidden} prop={prop} byGroup={byGroup} onShow={show} />;
   const [limit, setLimit] = useState(GROUP_PAGE_SIZE);
@@ -136,8 +233,13 @@ function RowGroups({ prop, layout: Layout, ...props }: ViewProps & { prop: Prope
         const defaults = groupDefaults(prop, view, group.key, newRowDefaults, me);
         const count = groupCalcText(schema, view, items, users);
         return (
-          <section key={group.key} className="lit-db-section" data-group={group.label} aria-label={group.label}
-            ref={(el) => { if (el) sectionEls.current.set(group.key, el); else sectionEls.current.delete(group.key); }}>
+          <section key={group.key} className={`lit-db-section ${dropKey === group.key ? "lit-drop-into" : ""}`} data-group={group.label} aria-label={group.label}
+            ref={(el) => { if (el) sectionEls.current.set(group.key, el); else sectionEls.current.delete(group.key); }}
+            onDragOver={sectionDragOver(group.key)}
+            onDragLeave={(e) => {
+              if (dropKey === group.key && !e.currentTarget.contains(e.relatedTarget as Node | null)) setDropKey(null);
+            }}
+            onDrop={sectionDrop(group.key)}>
             <div className="lit-db-section-head" onContextMenu={(e) => {
               const el = menuPoint(e);
               if (el) setMenu({ key: group.key, el });
@@ -167,7 +269,9 @@ function RowGroups({ prop, layout: Layout, ...props }: ViewProps & { prop: Prope
             </div>
             {expanded && (
               <SharedHScroll.Provider value={isTable}>
-                <Layout {...props} rows={items} {...defaults} />
+                <RowSection.Provider value={dragFor(group.key)}>
+                  <Layout {...props} rows={items} {...defaults} />
+                </RowSection.Provider>
               </SharedHScroll.Provider>
             )}
           </section>

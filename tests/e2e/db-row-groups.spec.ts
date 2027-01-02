@@ -245,3 +245,43 @@ test("a group heading's ••• menu edits, recolors and hides the group; + ad
   await expect(renamed).toHaveCount(0);
   await expect(page.locator(".lit-db-sections-hidden")).toContainText("To do");
 });
+
+test("dragging a row into another group of a grouped table or list changes its value", async ({ user: page }) => {
+  const db = await makeDb(page);
+  const { schema } = await rowsOf(page, db.id);
+  const group = (by: Record<string, string>, sorts: unknown[] = []) =>
+    api(page, "PATCH", `databases/${db.id}`, { views: schema.views.map((v) => (by[v.id] ? { ...v, groupBy: by[v.id], sorts } : v)) });
+  await group({ v_table: "status", v_list: "priority" });
+  await openDb(page, db);
+  const rowIn = (label: string, title: string) => section(page, label).locator(".lit-db-tr", { hasText: title });
+  const props = async (title: string) => (await rowByTitle(page, db.id, title))!;
+
+  // Onto a row in another group: it takes that group's value and lands at that spot.
+  await rowIn("Not started", "Alpha task").locator(".lit-db-handle").dragTo(rowIn("In progress", "Beta task"), { targetPosition: { x: 100, y: 5 } });
+  await expect.poll(async () => (await props("Alpha task")).props.status).toBe(O.doing.id);
+  await expect(section(page, "In progress").locator(".lit-db-title-text")).toHaveText(["Alpha task", "Beta task"]);
+  expect((await props("Alpha task")).position).toBeLessThan((await props("Beta task")).position);
+
+  // Onto another group's heading: the end of that group.
+  await rowIn("In progress", "Beta task").locator(".lit-db-handle").dragTo(section(page, "Done").locator(".lit-db-section-heading"));
+  await expect.poll(async () => (await props("Beta task")).props.status).toBe(O.done.id);
+  await expect(section(page, "Done").locator(".lit-db-title-text")).toHaveText(["Gamma task", "Beta task"]);
+  await expect(page.locator(".lit-drop-into, .lit-drop-before, .lit-drop-after")).toHaveCount(0);
+
+  // While sorted, rows still change group; they can't be reordered within one.
+  await group({ v_table: "status", v_list: "priority" }, [{ propId: "title", dir: "desc" }]);
+  await page.reload();
+  await expect(section(page, "Done").locator(".lit-db-title-text")).toHaveText(["Gamma task", "Beta task"]);
+  await rowIn("Done", "Gamma task").locator(".lit-db-handle").dragTo(section(page, "Not started").locator(".lit-db-section-heading"));
+  await expect.poll(async () => (await props("Gamma task")).props.status).toBe(O.todo.id);
+  await rowIn("Done", "Beta task").locator(".lit-db-handle").dragTo(section(page, "Done").locator(".lit-db-section-heading"));
+  await expect(page.getByText("Remove sorts to reorder rows by dragging")).toHaveCount(0);
+  expect((await props("Beta task")).props.status).toBe(O.done.id);
+
+  // Lists too (still sorted): Alpha (High) onto the Low group's only item.
+  await openDb(page, db, "list");
+  const item = (label: string, title: string) => section(page, label).locator(".lit-db-listrow", { hasText: title });
+  await item("High", "Alpha task").locator(".lit-db-list-handle").dragTo(item("Low", "Beta task"), { targetPosition: { x: 60, y: 3 } });
+  await expect.poll(async () => (await props("Alpha task")).props.priority).toBe(O.low.id);
+  await expect(section(page, "Low").locator(".lit-db-listrow")).toHaveCount(2);
+});

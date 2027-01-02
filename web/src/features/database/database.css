@@ -870,6 +870,12 @@
 .lit-db-section + .lit-db-section {
   margin-top: 10px;
 }
+/* A row dragged from another group drops at the end of this one. */
+.lit-db-section.lit-drop-into {
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--lit-accent) 8%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--lit-accent) 50%, transparent);
+}
 .lit-db-section-head {
   display: flex;
   align-items: center;

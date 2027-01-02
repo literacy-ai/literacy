@@ -3,7 +3,7 @@
 // drag to reorder rows, a horizontal scrollbar pinned to the window, and row virtualization.
 import { memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useUserSettings } from "../../lib/settings";
-import { RowLayout, SharedHScroll } from "./RowGroups";
+import { RowLayout, RowSection, SharedHScroll } from "./RowGroups";
 import { I, PageIcon } from "../../components/Icons";
 import { copyText as copyToClipboard } from "../../components/PageMenu";
 import { toast } from "../../components/Toast";
@@ -42,7 +42,8 @@ function cellOf(el: Element | null): Cell | null {
   return v && i > 0 ? { rowId: v.slice(0, i), propId: v.slice(i + 1) } : null;
 }
 type Editing = Cell & { rect: DOMRect; text?: string };
-type DragState = { id: string; over: string | null; after: boolean };
+/** `foreign`: a row dragged in from another group of a grouped table. */
+type DragState = { id: string; over: string | null; after: boolean; foreign?: boolean };
 
 /** Nearest scrolling ancestor (the page scroller). */
 function scrollParent(el: HTMLElement | null): HTMLElement | null {
@@ -106,6 +107,7 @@ function Table({ selection, dbId, schema, view, rows: queryRows, newRowDefaults,
   /** Dragging a column header: the column and where it would go (before `before`; null: at the end). */
   const [colDrag, setColDrag] = useState<{ id: string; before: string | null } | null>(null);
   const [drag, setDragState] = useState<DragState | null>(null);
+  const section = useContext(RowSection);
   // The drag as of the last event: WebKit and Firefox can send dragover and drop before React
   // re-renders, so handlers read this ref, never the state.
   const dragRef = useRef<DragState | null>(null);
@@ -833,9 +835,16 @@ function Table({ selection, dbId, schema, view, rows: queryRows, newRowDefaults,
     const i = list.findIndex((r) => r.id === d.over);
     const idx = d.after ? i + 1 : i;
     const position = between(list[idx - 1]?.position, list[idx]?.position);
-    updateRow(dbId, d.id, { position });
     setDrag(null);
+    // From another group: its value changes to this group's.
+    if (d.foreign) return section?.drop(position);
+    if (view.sorts.length) return toast("Remove sorts to reorder rows by dragging");
+    updateRow(dbId, d.id, { position });
   };
+  useEffect(() => section?.onLeave(() => {
+    const d = dragRef.current;
+    if (d) setDrag(d.foreign ? null : { ...d, over: null });
+  }), [section]);
 
   // Stable handlers for memoized rows.
   const handlers = useRef<RowHandlers>(null!);
@@ -937,7 +946,8 @@ function Table({ selection, dbId, schema, view, rows: queryRows, newRowDefaults,
     onAddBelow: (row) => !readOnly && newRow(row),
     onDragStart: (row, e) => {
       if (readOnly) return e.preventDefault();
-      if (latest.current.view.sorts.length) {
+      // Sorted: rows keep their order, but in a grouped table they can still change group.
+      if (latest.current.view.sorts.length && !section?.canMove) {
         e.preventDefault();
         toast("Remove sorts to reorder rows by dragging");
         return;
@@ -947,16 +957,27 @@ function Table({ selection, dbId, schema, view, rows: queryRows, newRowDefaults,
       const tr = (e.currentTarget as HTMLElement).closest(".lit-db-tr") as HTMLElement | null;
       if (tr) e.dataTransfer.setDragImage(tr, 40, 16);
       setDrag({ id: row.id, over: null, after: false });
+      section?.start(row.id);
     },
-    onDragEnd: () => setDrag(null),
+    onDragEnd: () => {
+      setDrag(null);
+      section?.end();
+    },
     onDragOver: (row, e) => {
-      const d = dragRef.current;
-      if (!d) return;
+      let d = dragRef.current;
+      if (!d) {
+        const id = section?.incoming();
+        if (!id) return;
+        d = { id, over: null, after: false, foreign: true };
+      }
       e.preventDefault();
       e.dataTransfer.dropEffect = "move";
       const r = e.currentTarget.getBoundingClientRect();
       const after = e.clientY > r.top + r.height / 2;
-      if (d.over !== row.id || d.after !== after) setDrag({ ...d, over: row.id, after });
+      if (d.over !== row.id || d.after !== after) {
+        setDrag({ ...d, over: row.id, after });
+        section?.hover();
+      }
     },
   };
   const stable = useRef<RowHandlers>({
@@ -1138,6 +1159,8 @@ function Table({ selection, dbId, schema, view, rows: queryRows, newRowDefaults,
             style={virtual ? { height: rows.length * ROW_H } : undefined}
             onDragOver={(e) => dragRef.current && e.preventDefault()}
             onDrop={(e) => {
+              // Nothing dragged here yet: the group's section takes the drop.
+              if (!dragRef.current) return;
               e.preventDefault();
               onDrop(e);
             }}
