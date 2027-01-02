@@ -322,7 +322,11 @@ test.describe(`phone database: ${PHONE}`, () => {
     await page.locator(".lit-db-tools").getByRole("button", { name: "Sort", exact: true }).tap();
     await page.locator(".lit-sheet .lit-menu-item", { hasText: "Estimate" }).tap();
     await closeSheet(page);
-    await page.locator(".lit-db-tools").getByRole("button", { name: "Sort", exact: true }).tap();
+    // With a sort, the Sort button shows or hides the bar; the sorts open from their chip there.
+    const chip = page.locator(".lit-db-sort-chip");
+    await expect(chip).toBeVisible();
+    expect(await size(chip)).toBeGreaterThanOrEqual(32);
+    await chip.tap();
     const sortRow = page.locator(".lit-sheet .lit-db-sortrow").first();
     await expect(sortRow).toBeVisible();
     expect(await size(sortRow.locator(".lit-db-sort-handle"))).toBeGreaterThanOrEqual(36);
