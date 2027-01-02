@@ -135,3 +135,14 @@ test.describe("view tabs", () => {
     await expect.poll(async () => (await rowsOf(page, db.id)).schema.views.map(v => v.id)).toEqual(added);
   });
 });
+
+test("wrapped text cells keep their line breaks", async ({ user: page }) => {
+  const db = await makeDb(page, { rows: 1 });
+  const { schema } = await rowsOf(page, db.id);
+  await api(page, "PATCH", `databases/${db.id}`, { views: schema.views.map((v) => (v.id === "v_table" ? { ...v, wrapAll: true } : v)) });
+  await api(page, "PATCH", `pages/${db.rows[0].id}`, { props: { notes: "- First point\n- Second point" } });
+  await openDb(page, db);
+  const text = page.locator('[data-cell$=":notes"] .lit-db-text');
+  await expect(text).toHaveText("- First point\n- Second point", { useInnerText: true });
+  expect(await text.evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThan(30);
+});

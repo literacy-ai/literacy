@@ -2442,6 +2442,10 @@ button.lit-db-section-count:hover {
   overflow: visible;
   word-break: break-word;
 }
+/* Text values keep the line breaks typed into them. */
+.lit-db-td.lit-wrap .lit-db-text {
+  white-space: pre-wrap;
+}
 .lit-db-td.lit-wrap .lit-db-tags {
   flex-wrap: wrap;
 }
