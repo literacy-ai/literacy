@@ -675,8 +675,9 @@ test.describe("app shortcuts", () => {
     await page.getByRole("button", { name: "Support and questions" }).click();
     const links = page.getByRole("navigation", { name: "Support and questions" }).getByRole("link");
     const repo = "https://github.com/literacy-ai/literacy";
-    for (const path of ["/issues/new?template=question.md", "/issues/new?template=bug.md", "/issues?q=is%3Aissue", "#readme", "/blob/main/SECURITY.md"]) {
+    for (const path of ["/issues/new?template=question.md", "/issues/new?template=bug.md", "/issues?q=is%3Aissue", "#readme", "/blob/main/SECURITY.md", ""]) {
       await expect(links.and(page.locator(`[href="${repo + path}"][target="_blank"][rel~="noreferrer"]`))).toHaveCount(1);
     }
+    await expect(links.and(page.locator(`[href="https://literacy.so"][target="_blank"][rel~="noreferrer"]`))).toHaveText("literacy.so");
   });
 });
