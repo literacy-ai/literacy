@@ -186,7 +186,9 @@ export function PageTabs({ boot, restart, pageId: current, onOpenSidebar, onNewT
     const token = new URLSearchParams(location.search).get("moved");
     if (token && /^[a-f0-9]{32}$/.test(token)) {
       ch.postMessage({ type: "taken", token } satisfies TabMoveMessage);
-      history.replaceState(history.state, "", location.pathname + location.hash);
+      const sp = new URLSearchParams(location.search);
+      sp.delete("moved");
+      history.replaceState(history.state, "", location.pathname + (sp.size ? `?${sp}` : "") + location.hash);
     }
     // The desktop app reports a tab dragged from another window over this one's strip.
     const read = (e: Event) => {

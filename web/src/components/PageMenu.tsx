@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import type { Command } from "./CommandPalette";
 import type { Page, TreeNode } from "../../../shared/types";
 import { type Bootstrap, keys, onDevice, pageUrl, patchPage, queryClient, useBootstrap, usePage, workspaceHeaders } from "../lib/api";
+import { currentPageId } from "../lib/router";
 import { isPhone } from "../lib/phone";
 import { actOnPages, canDuplicatePages, toggleFavorite, trashPage } from "../lib/pageActions";
 import { undoAction } from "../lib/undo";
@@ -69,14 +70,16 @@ export async function copyLink(url: string) {
   try {
     await copyText(url);
     const target = editorPageTarget(url);
-    toast(target?.hash ? "Copied block link to clipboard" : target ? "Copied page link to clipboard" : "Copied link to clipboard");
+    toast(target?.hash.includes("#") ? "Copied block link to clipboard" : target ? "Copied page link to clipboard" : "Copied link to clipboard");
   } catch {
     toast("Couldn't copy the link");
   }
 }
 
+/** The open page's link. An open database's link names the view shown (?v=), like its address. */
 export function copyPageLink(pageId: string, title?: string) {
-  return copyLink(pageUrl(pageId, title));
+  const view = currentPageId(location.pathname) === pageId ? new URLSearchParams(location.search).get("v") : null;
+  return copyLink(pageUrl(pageId, title) + (view ? `?v=${encodeURIComponent(view)}` : ""));
 }
 
 export function copyBlockLink(pageId: string, blockId: string) {

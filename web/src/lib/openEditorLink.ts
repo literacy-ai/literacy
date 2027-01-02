@@ -12,12 +12,15 @@ export function openEditorPage(id: string) {
 }
 
 // Keep the fragment separate from the page identity so a block link
-// survives both normal navigation and opening a new app tab.
+// survives both normal navigation and opening a new app tab. A database
+// view link (?v=<view id>) opens in the app too, at that view.
 export function editorPageTarget(href: string) {
   const url = URL.parse(href, location.href);
-  if (!url || url.origin !== location.origin || url.username || url.password || url.search) return null;
+  if (!url || url.origin !== location.origin || url.username || url.password) return null;
+  const view = url.searchParams.get("v");
+  if (url.search && !(view && [...url.searchParams.keys()].length === 1)) return null;
   const id = currentPageId(url.pathname);
-  return id ? { id, hash: url.hash } : null;
+  return id ? { id, hash: (view ? `?v=${encodeURIComponent(view)}` : "") + url.hash } : null;
 }
 
 export function openHref(href: string | undefined, background = false) {

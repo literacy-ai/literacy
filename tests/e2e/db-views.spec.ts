@@ -1,4 +1,4 @@
-import { test, modKey, expect } from "./fixtures";
+import { test, modKey, expect, apiPage, grantClipboard, treeItem, uniq } from "./fixtures";
 import type { Page } from "@playwright/test";
 import { api, makeDb, openDb, popover, rowsOf, viewOf } from "./dbHelpers";
 
@@ -145,4 +145,49 @@ test("wrapped text cells keep their line breaks", async ({ user: page }) => {
   const text = page.locator('[data-cell$=":notes"] .lit-db-text');
   await expect(text).toHaveText("- First point\n- Second point", { useInnerText: true });
   expect(await text.evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThan(30);
+});
+
+test("the address names the view shown, so Copy link and links in pages open that view", async ({ user: page }) => {
+  const db = await makeDb(page);
+  await openDb(page, db, "table");
+  await expect(page).toHaveURL(new RegExp(`/p/${db.id}[^?]*\\?v=v_table$`));
+
+  // Switching views replaces the address without adding Back steps.
+  const steps = await page.evaluate(() => history.length);
+  await page.locator(".lit-db-tab", { hasText: "Board" }).click();
+  await expect(page.locator(".lit-db-body-board")).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`\\?v=v_board$`));
+  expect(await page.evaluate(() => history.length)).toBe(steps);
+  await page.reload();
+  await expect(page.locator(".lit-db-body-board")).toBeVisible();
+
+  // Cmd+L copies the link to the view shown.
+  await grantClipboard(page);
+  await page.locator(".lit-db-body-board").click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press(`${await modKey(page)}+KeyL`);
+  await expect(page.locator(".lit-toast", { hasText: "Copied page link to clipboard" })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(page.url());
+
+  // A link to a view in a page opens it in the app, not in a new window.
+  const host = await apiPage(page, { title: uniq("Host") });
+  await api(page, "POST", `agent/pages/${host.id}/blocks`, { markdown: `See [the list view](/p/${db.id}?v=v_list).` });
+  await page.goto(`/p/${host.id}`);
+  await page.getByRole("link", { name: "the list view" }).click();
+  await expect(page.locator(".lit-db-body-list")).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/p/${db.id}[^?]*\\?v=v_list$`));
+  expect(page.context().pages()).toHaveLength(1);
+
+  // Followed from the side peek while the database stays open: it switches to that view.
+  await page.locator(".lit-db-tab", { hasText: "Table" }).click();
+  await expect(page).toHaveURL(new RegExp(`\\?v=v_table$`));
+  await treeItem(page, host.title, "Workspace").click({ modifiers: ["Alt"] });
+  await page.locator(".lit-page-peek").getByRole("link", { name: "the list view" }).click();
+  await expect(page.locator(".lit-db-body-list")).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`\\?v=v_list$`));
+
+  // A plain link to the open database isn't a new step.
+  const before = await page.evaluate(() => history.length);
+  await treeItem(page, db.title, "Workspace").click();
+  await expect(page).toHaveURL(new RegExp(`\\?v=v_list$`));
+  expect(await page.evaluate(() => history.length)).toBe(before);
 });

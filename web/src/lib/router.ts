@@ -50,7 +50,9 @@ export function pushInApp(to: string, state: Record<string, unknown> | null = nu
 }
 
 export function navigate(to: string, replace = false, restoreScroll = false) {
-  if (routePath() + location.search === to || location.pathname + location.search === to) return;
+  // The open database's view (?v=) is part of the same page: a plain link to it isn't a new step.
+  const search = to.includes("?") ? location.search : location.search.replace(/^\?v=[^&]*$/, "");
+  if (routePath() + search === to || location.pathname + search === to) return;
   fromHistory = restoreScroll;
   if (replace) history.replaceState(window.navigation ? null : { litIndex: historyIndex() }, "", to);
   else pushInApp(to);

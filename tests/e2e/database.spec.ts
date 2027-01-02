@@ -657,7 +657,7 @@ test.describe("side peek and row pages", () => {
     await row(page, "Beta task").locator(".lit-db-title-text").click();
     const peek = page.locator(".lit-db-peek");
     await expect(peek).toBeVisible();
-    await expect(page).toHaveURL(new RegExp(`\\?p=${db.rows[1].id}`));
+    await expect(page).toHaveURL(new RegExp(`[?&]p=${db.rows[1].id}`));
     await expect(peek.locator(".lit-db-peek-title")).toHaveValue("Beta task");
     await expect(peek.locator(".lit-db-rowprop", { hasText: "Status" })).toContainText("In progress");
     // Peek is a right-side panel, the table stays visible.

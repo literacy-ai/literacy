@@ -59,8 +59,9 @@ let counter = 0;
 export const uniq = (s: string) => `${s} ${Date.now().toString(36)}${(counter++).toString(36)}`;
 
 /** Match navigation by ID, before or after the readable title is available. */
+/** A page's address. An open database's also names its view (?v=<view id>). */
 export function pageRoute(id: string, suffix = "") {
-  return new RegExp(`/p/${id}(?:/[^/?#]+)?${suffix}$`);
+  return new RegExp(`/p/${id}(?:/[^/?#]+)?(?:\\?v=[^&#]+)?${suffix}$`);
 }
 
 /** Create a page through the API (fast setup) and open it. */

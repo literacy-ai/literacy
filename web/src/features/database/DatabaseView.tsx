@@ -35,16 +35,19 @@ function prefetchViews() {
   else setTimeout(go, 500);
 }
 import { CardShortcuts, captureRowTabClick, menuPoint, type ViewProps } from "./common";
-import { openPage } from "../../lib/router";
+import { currentPageId, onNavigate, openPage } from "../../lib/router";
 import { openPagePeek, openPeek, RowPeek, usePeekId, useShownPeek, useSidePeekOverride } from "./Peek";
 import { atLeast, usePageAccess } from "../sharing/access";
 import { pdfView } from "../pdf/snapshot";
 
 type Embed = { hostId: string; blockId: string; viewId: string; editable: boolean };
 
+/** The view in the address (?v=<view id>) while this database is the page open, else null. */
+const viewInAddress = (dbId: string) => currentPageId(location.pathname) === dbId ? new URLSearchParams(location.search).get("v") : null;
+
 function useActiveView(dbId: string, views: View[], scope: string, embed?: Embed, peek = false) {
   const key = `lit-db-view:${dbId}`;
-  // A link to a view (?v=<view id>, from "Copy link to view") opens that view.
+  // A link to a view (?v=<view id>, from "Copy link" or "Copy link to view") opens that view.
   const [id, setId] = useState<string | null>(() => {
     if (embed) return embed.viewId ? scope + embed.viewId : null;
     // In the side peek the address belongs to the page behind it: start from the last view used.
@@ -61,6 +64,32 @@ function useActiveView(dbId: string, views: View[], scope: string, embed?: Embed
     if (!embed && !peek) localStorage.setItem(key, v);
   };
   const view = views.find((v) => v.id === id) ?? views[0];
+  // The open database's address names its view, so the address bar and "Copy link" open it.
+  // Replaced, not pushed: switching views doesn't add Back steps.
+  const shown = embed || peek ? undefined : view?.id;
+  const write = (id: string) => {
+    if (currentPageId(location.pathname) !== dbId || viewInAddress(dbId) === id) return;
+    const sp = new URLSearchParams(location.search);
+    sp.set("v", id);
+    history.replaceState(history.state, "", `${location.pathname}?${sp}${location.hash}`);
+  };
+  useEffect(() => {
+    if (shown) write(shown);
+  }, [shown, dbId]);
+  // A link to one of this database's views, followed while it's open, switches to that view.
+  const latest = useRef({ shown, views });
+  latest.current = { shown, views };
+  useEffect(() => {
+    if (embed || peek) return;
+    return onNavigate(() => {
+      const { shown, views } = latest.current;
+      const linked = viewInAddress(dbId);
+      if (linked && linked !== shown && views.some((v) => v.id === linked)) {
+        localStorage.setItem(key, linked);
+        setId(linked);
+      } else if (shown) write(shown);
+    });
+  }, [dbId, !!embed, peek]);
   return [view, set] as const;
 }
 
